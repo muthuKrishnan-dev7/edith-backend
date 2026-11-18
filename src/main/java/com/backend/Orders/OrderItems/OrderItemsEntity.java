@@ -3,7 +3,7 @@ package com.backend.Orders.OrderItems;
 import com.backend.Orders.Orders.OrdersEntity;
 import com.backend.Products.Core.Product.ProductEntity;
 import com.backend.Products.Core.ProductVariant.ProductVariantEntity;
-import com.backend.Stores.Store.StoreEntity;
+import com.backend.Store.Store.StoreEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

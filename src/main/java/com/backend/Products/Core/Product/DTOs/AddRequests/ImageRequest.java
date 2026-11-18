@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record ImageRequest(
+        @NotBlank(message = "Image URL is required.")
+        String imageUrl,
         @NotBlank(message = "Image public id is required.")
         String publicId,
         @NotNull(message = "Primary flag is required.")

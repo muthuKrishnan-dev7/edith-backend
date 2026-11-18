@@ -3,7 +3,7 @@ package com.backend.Payments;
 import com.backend.Orders.Enums.PaymentMethod;
 import com.backend.Orders.Enums.PaymentStatus;
 import com.backend.Orders.Orders.OrdersEntity;
-import com.backend.Stores.Store.StoreEntity;
+import com.backend.Store.Store.StoreEntity;
 import jakarta.persistence.*;
 import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;

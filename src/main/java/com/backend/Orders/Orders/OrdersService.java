@@ -15,8 +15,8 @@ import com.backend.Products.Core.Product.ProductEntity;
 import com.backend.Products.Core.Product.ProductRepo;
 import com.backend.Products.Core.ProductVariant.ProductVariantEntity;
 import com.backend.Products.Core.ProductVariant.ProductVariantRepo;
-import com.backend.Stores.Store.StoreEntity;
-import com.backend.Stores.Store.StoreRepo;
+import com.backend.Store.Store.StoreEntity;
+import com.backend.Store.Store.StoreRepo;
 import com.backend.Core.TenantResolve.TenantContext;
 import com.backend.Shopping.Address.AddressLabel;
 import com.backend.Shopping.Address.UserAddressEntity;
@@ -72,7 +72,6 @@ public class OrdersService {
 //        ===== Address =====
         if (request.addressId() != null) {
             UserAddressEntity userAddress = addressRepo.findById(request.addressId()).orElseThrow(() -> new RuntimeException("Address not found."));
-            newOrder.setAddress(userAddress);
             newOrder.setAddressLabel(userAddress.getLabel());
             newOrder.setRecipientName(userAddress.getName());
             newOrder.setPhone(userAddress.getPhone());
@@ -85,7 +84,6 @@ public class OrdersService {
             newOrder.setPincode(userAddress.getPincode());
             newOrder.setCountry(userAddress.getCountry());
         } else {
-            newOrder.setAddress(null);
             newOrder.setAddressLabel(
                     AddressLabel.valueOf(
                             request.address().addressLabel().toUpperCase()

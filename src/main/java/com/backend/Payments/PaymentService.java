@@ -1,15 +1,17 @@
 package com.backend.Payments;
 
-import com.backend.Exception.Custom.*;
+import com.backend.Exception.Custom.Order.OrderAlreadyPaidException;
+import com.backend.Exception.Custom.Order.OrderNotFoundException;
+import com.backend.Exception.Custom.Store.StorePaymentNotFound;
 import com.backend.Orders.Enums.PaymentStatus;
 import com.backend.Orders.OrderItems.OrderItemsRepo;
 import com.backend.Orders.Orders.OrdersEntity;
 import com.backend.Orders.Orders.OrdersRepo;
 import com.backend.Payments.DTOs.RequestCreatePayment;
 import com.backend.Payments.DTOs.ResponsePayment;
-import com.backend.Stores.Store.StoreRepo;
-import com.backend.Stores.StorePaymentSetting.StorePaymentEntity;
-import com.backend.Stores.StorePaymentSetting.StorePaymentRepo;
+import com.backend.Store.Store.StoreRepo;
+import com.backend.Store.StorePaymentSetting.StorePaymentEntity;
+import com.backend.Store.StorePaymentSetting.StorePaymentRepo;
 import com.backend.Core.TenantResolve.TenantContext;
 import com.backend.Users.User.UserRepo;
 import com.razorpay.RazorpayClient;
@@ -63,7 +65,7 @@ public class PaymentService {
         BigDecimal amountInPaise = order.getLineTotal().multiply(BigDecimal.valueOf(100));
 
         RazorpayClient client = new RazorpayClient(
-                storePayment.getPaymentId(),
+                storePayment.getPaymentApi(),
                 storePayment.getPaymentSecret()
         );
 
@@ -78,7 +80,7 @@ public class PaymentService {
         return new ResponsePayment(
                 order.getId(),
                 razorpayOrderId,
-                storePayment.getPaymentId(),
+                storePayment.getPaymentApi(),
                 amountInPaise,
                 "INR"
         );

@@ -4,8 +4,8 @@ import com.backend.Global_DTOs.ApiResponseMsg;
 import com.backend.Products.Catalog.Categories.Category.CategoryEntity;
 import com.backend.Products.Catalog.Categories.Category.CategoryRepo;
 import com.backend.Products.Catalog.Categories.SubCategory.DTOs.RequestSubCat;
-import com.backend.Stores.Store.StoreEntity;
-import com.backend.Stores.Store.StoreRepo;
+import com.backend.Store.Store.StoreEntity;
+import com.backend.Store.Store.StoreRepo;
 import com.backend.Core.TenantResolve.TenantContext;
 import org.springframework.stereotype.Service;
 

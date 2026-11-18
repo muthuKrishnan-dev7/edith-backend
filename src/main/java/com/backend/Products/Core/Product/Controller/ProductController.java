@@ -26,14 +26,14 @@ public class ProductController {
     }
 
     //    Add New Product
-    @PostMapping("/addproduct")
+    @PostMapping("/addProduct")
     public ResponseEntity<ApiResponseMsg> addProduct(@Valid @RequestBody AddProductRequest request) {
         ApiResponseMsg response = serv.addProduct(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     //    Edit Product
-    @PatchMapping("/editproduct")
+    @PatchMapping("/editProduct")
     public ResponseEntity<ApiResponseMsg> editProduct(@RequestBody EditProductRequest request) {
         ApiResponseMsg response = serv.editProduct(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -46,11 +46,25 @@ public class ProductController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    //    Get All Product True and False
+    @GetMapping("/getProductById")
+    public ResponseEntity<GetProduct> getProductById(@RequestParam Long productId){
+        GetProduct product = serv.getProductById(productId);
+        return ResponseEntity.ok().body(product);
+    }
+
     // Delete Product
-    @DeleteMapping("/deleteproduct")
-    public ResponseEntity<ApiResponseMsg> deleteProduct(@PathVariable Long productId, Long variantId) {
-        ApiResponseMsg response = serv.deleteProduct(productId, variantId);
+    @DeleteMapping("/deleteVariant")
+    public ResponseEntity<ApiResponseMsg> deleteVariant(@RequestParam Long productId,
+                                                        @RequestParam Long variantId) {
+        ApiResponseMsg response = serv.deleteVariant(productId, variantId);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @DeleteMapping("/deleteProduct")
+    public ResponseEntity<ApiResponseMsg> deleteProduct(@RequestParam Long productId){
+        ApiResponseMsg responseMsg = serv.deleteProduct(productId);
+        return ResponseEntity.ok().body(responseMsg);
     }
 
     // Get Form Options

@@ -1,9 +1,12 @@
 package com.backend.Exception.Handler;
 
-import com.backend.Exception.Custom.*;
+import com.backend.Exception.Custom.Order.OrderAlreadyPaidException;
+import com.backend.Exception.Custom.Order.OrderNotFoundException;
 import com.backend.Exception.Custom.Product.*;
-import com.backend.Exception.Custom.Store.StoreNotActiveException;
+import com.backend.Exception.Custom.Store.StoreInMaintenanceException;
+import com.backend.Exception.Custom.Store.StoreInactiveException;
 import com.backend.Exception.Custom.Store.StoreNotFoundException;
+import com.backend.Exception.Custom.Store.StorePaymentNotFound;
 import com.backend.Exception.Custom.User.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,8 +19,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
 //            =================== Store Exceptions ===================
             StoreNotFoundException.class,
-            StoreNotActiveException.class,
-//            =================== User Exceptions ===================
+ //            =================== User Exceptions ===================
             UserNotFoundException.class,
 //            =================== Product Exceptions ===================
             ProductNotFoundException.class,
@@ -34,12 +36,32 @@ public class GlobalExceptionHandler {
 //            =================== Order Exceptions ===================
             OrderNotFoundException.class,
             StorePaymentNotFound.class,
-            OrderAlreadyPaidException.class,
 
     })
     public ResponseEntity<String> handleNotFound(RuntimeException ex) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(StoreInactiveException.class)
+    public ResponseEntity<String> handleStoreInactive(StoreInactiveException ex) {
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(StoreInMaintenanceException.class)
+    public ResponseEntity<String> handleStoreInMaintenance(StoreInMaintenanceException ex){
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(OrderAlreadyPaidException.class)
+    public ResponseEntity<String> handleConflict(OrderAlreadyPaidException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
                 .body(ex.getMessage());
     }
 

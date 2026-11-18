@@ -1,7 +1,7 @@
 package com.backend.Core.TenantResolve;
 
-import com.backend.Stores.Store.StoreEntity;
-import com.backend.Stores.Store.StoreRepo;
+import com.backend.Store.Store.StoreEntity;
+import com.backend.Store.Store.StoreRepo;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,10 +29,12 @@ public class TenantResolverFilter extends OncePerRequestFilter {
             "/api/store/storeCreation",
 //            ========== PRODUCT API PATHS ==========
             "/api/product/form-options",
-            "/api/product/addproduct",
-            "/api/product/editproduct",
+            "/api/product/addProduct",
+            "/api/product/editProduct",
             "/api/product/getAllProduct",
-            "/api/product/deleteproduct",
+            "/api/product/getProductById",
+            "/api/product/deleteVariant",
+            "/api/product/deleteProduct",
 //            ========== ATTRIBUTES API PATHS ==========
             "/api/subcategory/addsubcategory",
             "/api/subcategory/deletesubcategory",
@@ -53,6 +55,7 @@ public class TenantResolverFilter extends OncePerRequestFilter {
     }
 
     private static final Set<String> PLATFORM_HOSTS = Set.of(
+            "http://localhost:5173",
             "edith-adminpanel.vercel.app",
             "localhost:3001"
     );

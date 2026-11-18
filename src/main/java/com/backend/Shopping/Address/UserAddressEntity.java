@@ -1,6 +1,6 @@
 package com.backend.Shopping.Address;
 
-import com.backend.Stores.Store.StoreEntity;
+import com.backend.Store.Store.StoreEntity;
 import com.backend.Users.User.UserEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;

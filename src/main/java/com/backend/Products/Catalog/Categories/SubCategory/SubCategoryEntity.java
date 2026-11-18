@@ -1,7 +1,7 @@
 package com.backend.Products.Catalog.Categories.SubCategory;
 
 import com.backend.Products.Catalog.Categories.Category.CategoryEntity;
-import com.backend.Stores.Store.StoreEntity;
+import com.backend.Store.Store.StoreEntity;
 import jakarta.persistence.*;
 import lombok.Data;
 

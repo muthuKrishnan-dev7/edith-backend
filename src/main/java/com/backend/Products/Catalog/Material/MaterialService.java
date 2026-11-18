@@ -3,8 +3,8 @@ package com.backend.Products.Catalog.Material;
 import com.backend.Global_DTOs.ApiResponseMsg;
 import com.backend.Products.Catalog.Material.DTOs.RequestMaterial;
 import com.backend.Products.Catalog.Material.DTOs.ResponseMaterial;
-import com.backend.Stores.Store.StoreEntity;
-import com.backend.Stores.Store.StoreRepo;
+import com.backend.Store.Store.StoreEntity;
+import com.backend.Store.Store.StoreRepo;
 import com.backend.Core.TenantResolve.TenantContext;
 import org.springframework.stereotype.Service;
 

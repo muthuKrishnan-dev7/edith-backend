@@ -3,9 +3,8 @@ package com.backend.Orders.Orders;
 import com.backend.Orders.Enums.OrderStatus;
 import com.backend.Orders.Enums.PaymentMethod;
 import com.backend.Orders.Enums.PaymentStatus;
-import com.backend.Stores.Store.StoreEntity;
+import com.backend.Store.Store.StoreEntity;
 import com.backend.Shopping.Address.AddressLabel;
-import com.backend.Shopping.Address.UserAddressEntity;
 import com.backend.Users.User.UserEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
@@ -38,7 +37,7 @@ public class OrdersEntity {
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
 
-    @Column(name = "order_number", nullable = false, updatable = false)
+    @Column(name = "order_number", unique = true, nullable = false, updatable = false)
     private String orderNumber; // auto generated
 
     // ---- Status ----
@@ -74,10 +73,6 @@ public class OrdersEntity {
     private String couponCode;
 
     // ---- Shipping ----
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "address_id", nullable = true)
-    private UserAddressEntity address;
-
     @Enumerated(EnumType.STRING)
     @Column(name = "address_label")
     private AddressLabel addressLabel;

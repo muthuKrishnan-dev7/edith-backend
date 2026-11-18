@@ -20,7 +20,7 @@ public record AddProductRequest(
         Long subcategoryId,   // optional (sila category-ku subcategory irukkaadhu)
         @NotNull(message = "Attribute type is required.")
         Long attributeId,
-        @NotBlank(message = "Gender is required.")
+        @NotNull(message = "Gender is required.")
         Long gender,
         Long featured,        // optional
         Long material,        // optional

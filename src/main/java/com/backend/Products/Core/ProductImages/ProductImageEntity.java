@@ -3,12 +3,14 @@ package com.backend.Products.Core.ProductImages;
 import com.backend.Products.Core.Product.ProductEntity;
 import com.backend.Products.Core.ProductVariant.ProductVariantEntity;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
 @Entity
-@Data
+@Getter
+@Setter
 @Table(name = "product_images")
 public class ProductImageEntity {
 
@@ -23,6 +25,8 @@ public class ProductImageEntity {
     @JoinColumn(name = "product_variant_id")
     private ProductVariantEntity productVariant;
 
+    @Column(nullable = false)
+    private String imageUrl;
     @Column(nullable = false)
     private String publicId;
     private Boolean isPrimary;

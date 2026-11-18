@@ -25,8 +25,8 @@ import com.backend.Products.Catalog.Material.DTOs.ResponseMaterial;
 import com.backend.Products.Catalog.Material.MaterialEntity;
 import com.backend.Products.Catalog.Material.MaterialRepo;
 import com.backend.Products.Core.Product.DTOs.ProductForm.ResponseProductForm;
-import com.backend.Stores.Store.StoreEntity;
-import com.backend.Stores.Store.StoreRepo;
+import com.backend.Store.Store.StoreEntity;
+import com.backend.Store.Store.StoreRepo;
 import com.backend.Core.TenantResolve.TenantContext;
 import org.springframework.stereotype.Service;
 

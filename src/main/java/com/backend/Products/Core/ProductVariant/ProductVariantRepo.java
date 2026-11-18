@@ -1,5 +1,6 @@
 package com.backend.Products.Core.ProductVariant;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -13,9 +14,19 @@ import java.util.Optional;
 @Repository
 public interface ProductVariantRepo extends JpaRepository<ProductVariantEntity, Long> {
 
-    List<ProductVariantEntity> findByProduct_Id(Long productId);
-    Optional<ProductVariantEntity> findByIdAndProduct_Id(Long variantId, Long productId);
+//    ==================== For UserPurpose methods ====================
 
+    @EntityGraph(attributePaths = {"product", "attributeValue", "color"})
+    List<ProductVariantEntity> findByProductIdIn(List<Long> productIds);
+
+
+
+
+//    ==================== For SellerPurpose methods ====================
+
+    List<ProductVariantEntity> findByProduct_Id(Long productId);
+    List<ProductVariantEntity> findByProductIdAndDeletedAtIsNull(Long productId);
+    Optional<ProductVariantEntity> findByIdAndProduct_Id(Long variantId, Long productId);
     Integer countByProduct_Id(Long productId);
 
     // ProductVariantRepo

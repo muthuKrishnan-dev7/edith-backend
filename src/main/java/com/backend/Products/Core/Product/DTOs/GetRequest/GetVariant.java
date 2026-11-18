@@ -6,9 +6,7 @@ import java.util.List;
 public record GetVariant(
         Long variantId,
         Long productId,
-        Long attributeValue,
         String attributeValueName,
-        Long color,
         String colorName,
         String hexcode,
         String sku,

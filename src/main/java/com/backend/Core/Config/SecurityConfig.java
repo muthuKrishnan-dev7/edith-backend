@@ -1,7 +1,7 @@
 package com.backend.Core.Config;
 
 import com.backend.Core.Security.JwtAuthenticationFilter;
-import com.backend.Stores.Store.StoreRepo;
+import com.backend.Store.Store.StoreRepo;
 import com.backend.Core.TenantResolve.TenantResolverFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -50,13 +50,22 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/me").authenticated()
 
                         .requestMatchers(
-                                "/api/auth/admin/login",
-                                "/api/auth/admin/register",
-                                "/api/auth/admin/logout",
+//                               ========== SELLER AUTH API PATHS ==========
+                                "/api/auth/seller/login",
+                                "/api/auth/seller/register",
+                                "/api/auth/seller/logout",
+//                              ========== USER AUTH API PATHS ==========
                                 "/api/auth/user/easyRegister",
-                                "/api/auth/user/login",
                                 "/api/auth/user/easyLogin",
+                                "/api/auth/user/register",  // Hard Register
+                                "/api/auth/user/login",  // Hard Login
                                 "/api/auth/user/logout",
+//                               ========== STORE CONFIG API ==========
+                                "/api/store/config",
+//                               ========== PRODUCT API PATHS ==========
+                                "/api/user-product/getAllProduct",
+                                "/api/user-product/getProductById/{productId}",
+                                "/api/user-product/getCategories",
                                 "/error").permitAll()
 
                         .requestMatchers(
@@ -66,10 +75,12 @@ public class SecurityConfig {
                         .requestMatchers(
 //                              ========== PRODUCT API PATHS ==========
                                 "/api/product/form-options",
-                                "/api/product/addproduct",
-                                "/api/product/editproduct",
-                                "/api/product/deleteproduct",
+                                "/api/product/addProduct",
+                                "/api/product/editProduct",
                                 "/api/product/getAllProduct",
+                                "/api/product/getProductById",
+                                "/api/product/deleteVariant",
+                                "/api/product/deleteProduct",
 //                              ========== ATTRIBUTES API PATHS ==========
                                 "/api/subcategory/addsubcategory",
                                 "/api/category/getcategory",
@@ -81,7 +92,7 @@ public class SecurityConfig {
                                 "/api/material/get-material",
                                 "/api/material/delete-material"
                                )
-                        .hasAnyRole("STORE_ADMIN", "STORE_STAFF")
+                        .hasAnyRole("STORE_OWNER", "STORE_STAFF")
                                 .anyRequest().authenticated()
                 );
 

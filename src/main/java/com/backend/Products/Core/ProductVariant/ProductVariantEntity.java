@@ -4,14 +4,16 @@ import com.backend.Products.Catalog.Attributes.AttributeValues.AttributeValuesEn
 import com.backend.Products.Catalog.Color.ColorEntity;
 import com.backend.Products.Core.Product.ProductEntity;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Data
+@Getter
+@Setter
 @Table(name = "product_variant")
 public class ProductVariantEntity {
 
@@ -36,6 +38,8 @@ public class ProductVariantEntity {
     private Integer stockQuantity;
     private BigDecimal price;
     private BigDecimal discount_price;
+
+    private Boolean active;
 
     private LocalDateTime deletedAt;
 

@@ -1,0 +1,65 @@
+package com.backend.Store.StoreProfile;
+
+import com.backend.Store.Store.StoreEntity;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.OffsetDateTime;
+
+@Entity
+@Getter @Setter
+@Table(name = "store_profile")
+public class StoreProfileEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @MapsId
+    @JoinColumn(name = "store_id")
+    private StoreEntity store;
+
+    @Column(name = "short_description", length = 200)
+    private String shortDescription;
+    @Column(name = "about_description", columnDefinition = "TEXT")
+    private String aboutDescription;
+
+    @Column(name = "contact_email", length = 150)
+    private String contactEmail;
+    @Column(name = "contact_phone", length = 30)
+    private String contactPhone;
+    @Column(name = "whatsapp_number", length = 30)
+    private String whatsappNumber;
+
+    @Column(name = "instagram_url", columnDefinition = "TEXT")
+    private String instagramUrl;
+    @Column(name = "facebook_url", columnDefinition = "TEXT")
+    private String facebookUrl;
+    @Column(name = "x_url", columnDefinition = "TEXT")
+    private String xUrl;
+    @Column(name = "youtube_url", columnDefinition = "TEXT")
+    private String youtubeUrl;
+
+    @Column(name = "address_line", length = 255)
+    private String addressLine;
+    @Column(name = "city", length = 80)
+    private String city;
+    @Column(name = "state", length = 80)
+    private String state;
+    @Column(name = "postal_code", length = 15)
+    private String postalCode;
+    @Column(name = "country", length = 80)
+    private String country;
+    @Column(name = "support_hours", length = 100)
+    private String supportHours;
+
+    @Column(name = "updated_at", nullable = false)
+    private OffsetDateTime updatedAt = OffsetDateTime.now();
+
+    @PreUpdate
+    void touch() {
+        this.updatedAt = OffsetDateTime.now();
+    }
+
+}

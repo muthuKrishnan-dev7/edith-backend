@@ -34,8 +34,8 @@ import com.backend.Products.Core.ProductImages.ProductImageEntity;
 import com.backend.Products.Core.ProductImages.ProductImageRepo;
 import com.backend.Products.Core.ProductVariant.ProductVariantEntity;
 import com.backend.Products.Core.ProductVariant.ProductVariantRepo;
-import com.backend.Stores.Store.StoreEntity;
-import com.backend.Stores.Store.StoreRepo;
+import com.backend.Store.Store.StoreEntity;
+import com.backend.Store.Store.StoreRepo;
 import com.backend.Core.TenantResolve.TenantContext;
 import jakarta.transaction.Transactional;
 import jakarta.validation.constraints.NotNull;
@@ -93,7 +93,7 @@ public class ProductService {
         addProduct.setStore(store);
         addProduct.setName(request.name().trim());
         addProduct.setDescription(request.description());
-        addProduct.setSlug(generateSlug(request.name()));
+        addProduct.setSlug(generateSlug(request.name(), store.getId()));
 //        ============ In future Rating and Rating count ============
         CategoryEntity category = categoryrepo.findById(request.categoryId()).orElseThrow(CategoryNotFoundException::new);
         addProduct.setCategory(category);
@@ -186,6 +186,7 @@ public class ProductService {
                 ProductImageEntity newImage = new ProductImageEntity();
                 newImage.setProduct(addProduct);
                 newImage.setProductVariant(newVariant);
+                newImage.setImageUrl(img.imageUrl());
                 newImage.setPublicId(img.publicId());
                 newImage.setIsPrimary(img.isPrimary());
                 newImage.setSortOrder(img.sortOrder());
@@ -233,6 +234,7 @@ public class ProductService {
                 ProductImageEntity image = imageRepo
                         .findByIdAndProductVariant_Id(img.imgId(), variant.getId())
                                 .orElseThrow(ImageNotFoundException::new);
+                image.setImageUrl(img.imageUrl());
                 image.setPublicId(img.publicId());
             }
         }
@@ -244,20 +246,19 @@ public class ProductService {
 
     @Transactional
     public List<GetProduct> getAllProduct() {
-
         Long tenantId = TenantContext.getCurrentTenantId();
         storerepo.findById(tenantId)
                 .orElseThrow(() ->
                         new RuntimeException("Store not found or inactive."));
 
-        List<ProductEntity> products = repo.findByStore_Id(tenantId);
+        List<ProductEntity> products = repo.findByStoreIdAndDeletedAtIsNull(tenantId);
         if (products.isEmpty()) {
             throw new ProductNotFoundException();
         }
 
         return products.stream()
                 .map(product -> {
-                    List<ProductVariantEntity> variants = variantRepo.findByProduct_Id(product.getId());
+                    List<ProductVariantEntity> variants = variantRepo.findByProductIdAndDeletedAtIsNull(product.getId());
                     List<GetVariant> variantResult = variants.stream()
                             .map(variant -> {
                                 List<GetImage> images =
@@ -268,6 +269,7 @@ public class ProductService {
                                                 .map(image -> new GetImage(
                                                         image.getId(),
                                                         image.getProductVariant().getId(),
+                                                        image.getImageUrl(),
                                                         image.getPublicId(),
                                                         image.getIsPrimary()
                                                 ))
@@ -276,9 +278,7 @@ public class ProductService {
                                 return new GetVariant(
                                         variant.getId(),
                                         variant.getProduct().getId(),
-                                        variant.getAttributeValue().getId(),
                                         variant.getAttributeValue().getLabel(),
-                                        variant.getColor().getId(),
                                         variant.getColor().getName(),
                                         variant.getColor().getHexCode(),
                                         variant.getSku(),
@@ -295,18 +295,12 @@ public class ProductService {
                             product.getName(),
                             product.getDescription(),
                             product.getSlug(),
-                            product.getCategory().getId(),
                             product.getCategory().getCategoryName(),
-                            product.getSubcategory().getId(),
                             product.getSubcategory().getSubcategoryName(),
-                            product.getAttributeType().getId(),
                             product.getAttributeType().getAttributeName(),
-                            product.getGender().getId(),
                             product.getGender().getGender(),
-                            product.getFeature().getId(),
                             product.getFeature().getIcon(),
                             product.getFeature().getLabel(),
-                            product.getMaterial().getId(),
                             product.getMaterial().getMaterialName(),
                             product.getActive(),
                             variantResult
@@ -315,11 +309,72 @@ public class ProductService {
                 .toList();
     }
 
+    public GetProduct getProductById(Long productId) {
+        Long tenantId = TenantContext.getCurrentTenantId();
+        StoreEntity store = storerepo.findById(tenantId)
+                .orElseThrow(() ->
+                        new RuntimeException("Store not found or inactive."));
+
+        ProductEntity product = repo.findByIdAndStore_Id(
+                        productId, store.getId())
+                .orElseThrow(ProductNotFoundException::new);
+
+        List<GetVariant> variants = variantRepo
+                .findByProduct_Id(product.getId())
+                .stream()
+                .map(variant -> {
+
+                    List<GetImage> images = imageRepo
+                            .findByProductVariant_Id(variant.getId())
+                            .stream()
+                            .map(image -> new GetImage(
+                                    image.getId(),
+                                    image.getProductVariant().getId(),
+                                    image.getImageUrl(),
+                                    image.getPublicId(),
+                                    image.getIsPrimary()
+                            ))
+                            .toList();
+
+                    return new GetVariant(
+                            variant.getId(),
+                            variant.getProduct().getId(),
+                            variant.getAttributeValue().getLabel(),
+                            variant.getColor() != null
+                                    ? variant.getColor().getName() : null,
+                            variant.getColor() != null
+                                    ? variant.getColor().getHexCode() : null,
+                            variant.getSku(),
+                            variant.getStockQuantity(),
+                            variant.getPrice(),
+                            variant.getDiscount_price(),
+                            images
+                    );
+                })
+                .toList();
+
+        return new GetProduct(
+                product.getId(),
+                product.getName(),
+                product.getDescription(),
+                product.getSlug(),
+                product.getCategory().getCategoryName(),
+                product.getSubcategory().getSubcategoryName(),
+                product.getAttributeType().getAttributeName(),
+                product.getGender().getGender(),
+                product.getFeature().getIcon(),
+                product.getFeature().getLabel(),
+                product.getMaterial().getMaterialName(),
+                product.getActive(),
+                variants
+        );
+    }
+
 
 //  ============================== Delete Product Method ==============================
 
     @Transactional
-    public ApiResponseMsg deleteProduct(Long productId, Long variantId) {
+    public ApiResponseMsg deleteVariant(Long productId, Long variantId) {
         Long tenantId = TenantContext.requireTenantId();
 
         ProductEntity product = repo.findByIdAndStore_Id(productId, tenantId)
@@ -328,26 +383,64 @@ public class ProductService {
                 .orElseThrow(ProductVariantNotFoundException::new);
         List<ProductImageEntity> image = imageRepo.findByProductVariant_Id(variant.getId());
 
-        LocalDateTime purgeAt = LocalDateTime.now().plusDays(10); // config, 10
+        LocalDateTime purgeAt = LocalDateTime.now().plusDays(50); // config, 10
 
         long remaining = variantRepo.countByProduct_Id(productId); // ithu active variants mattum
         variant.setDeletedAt(purgeAt);
+        variant.setActive(false);
         for (ProductImageEntity img : image) {
             img.setDeletedAt(purgeAt);
         }
         if (remaining <= 1) {
             product.setDeletedAt(purgeAt);   // last variant, product-um
+            product.setActive(false);
         }
         return new ApiResponseMsg("Variant deleted.");
     }
 
+    @Transactional
+    public ApiResponseMsg deleteProduct(Long productId) {
+        Long tenantId = TenantContext.requireTenantId();
+
+        ProductEntity product = repo.findByIdAndStore_Id(productId, tenantId)
+                .orElseThrow(ProductNotFoundException::new);
+        List<ProductVariantEntity> variant = variantRepo.findByProduct_Id(product.getId());
+
+        LocalDateTime purgeAt = LocalDateTime.now().plusDays(50); // config, 10
+
+        for(ProductVariantEntity var : variant){
+            if(var.getDeletedAt() == null){
+                List<ProductImageEntity> image = imageRepo.findByProductVariant_Id(var.getId());
+                for(ProductImageEntity img : image){
+                    img.setDeletedAt(purgeAt);
+                }
+                var.setDeletedAt(purgeAt);
+                var.setActive(false);
+            }
+        }
+        product.setDeletedAt(purgeAt);
+        product.setActive(false);
+
+        return new ApiResponseMsg("Product deleted successfully.");
+    }
+
+
+
+
 //  ============================== Common Methods for Slug and Sku ==============================
 
-    public String generateSlug(String name){
-        return name.toLowerCase()
-                .replaceAll("[^a-z0-9\\s-]", "")
-                .trim()
-                .replaceAll("\\s+", "-");
+    public String generateSlug( String name, Long storeId){
+        String base = name.trim().toLowerCase()
+                .replaceAll("[^a-z0-9]+", "-")   // space, symbols -> "-"
+                .replaceAll("^-+|-+$", "");      // starting/ending "-" remove
+
+        String slug = base;
+        int counter = 2;
+
+        while (repo.existsByStoreIdAndSlug(storeId, slug)) {
+            slug = base + "-" + counter++;
+        }
+        return slug;
     }
 
     private String generateSku(StoreEntity store, ProductEntity product, VariantRequest variant) {

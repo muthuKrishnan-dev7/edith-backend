@@ -1,6 +1,6 @@
 package com.backend.Core.Security;
 
-import com.backend.Stores.Store.StoreRepo;
+import com.backend.Store.Store.StoreRepo;
 import com.backend.Core.TenantResolve.TenantContext;
 
 import io.jsonwebtoken.JwtException;

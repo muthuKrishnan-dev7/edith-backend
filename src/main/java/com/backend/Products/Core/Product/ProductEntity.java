@@ -6,17 +6,19 @@ import com.backend.Products.Catalog.Categories.SubCategory.SubCategoryEntity;
 import com.backend.Products.Catalog.Featured.FeaturedEntity;
 import com.backend.Products.Catalog.Gender.GenderEntity;
 import com.backend.Products.Catalog.Material.MaterialEntity;
-import com.backend.Stores.Store.StoreEntity;
+import com.backend.Store.Store.StoreEntity;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Data
-@Table(name = "product",
+@Getter
+@Setter
+@Table(name = "products",
         uniqueConstraints = @UniqueConstraint(columnNames = {"store_id"}),
         indexes = {
                 @Index(columnList = "store_id")
@@ -57,9 +59,9 @@ public class ProductEntity {
     @JoinColumn(name = "material_id", nullable = false)   // nullable — material irrelevant products-ku (e.g. electronics)
     private MaterialEntity material;   // "Cotton", "Polyester" — fixed, same for all variants
 
-    private Boolean active;
+    private Boolean active;  // For to active/inactive the product
 
-    private LocalDateTime deletedAt;
+    private LocalDateTime deletedAt = null;
 
     @CreationTimestamp
     private LocalDateTime createdAt;
