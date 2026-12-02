@@ -1,4 +1,4 @@
-package com.backend.Products.Core.Product.DTOs.AddRequests;
+package com.backend.Products.Core.Product.DTOs.AddProductRequest;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;

@@ -1,6 +1,6 @@
 package com.backend.Users.User;
 
-import com.backend.Global_DTOs.ApiResponseMsg;
+import com.backend.Common.DTOs.ApiResponseMsg;
 import com.backend.Core.Security.JwtService;
 import com.backend.Store.Store.StoreRepo;
 import com.backend.Users.User.DTOs.*;

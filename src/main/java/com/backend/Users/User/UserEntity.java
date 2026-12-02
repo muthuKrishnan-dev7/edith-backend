@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
 import java.time.LocalDateTime;
 
 @Entity
@@ -18,6 +17,7 @@ public class UserEntity {
     @Id
     @GeneratedValue(strategy =GenerationType.IDENTITY)
     private Long id;
+
     private String name;
     private String email;
     private String phone;

@@ -11,4 +11,7 @@ public interface SellerRepo extends JpaRepository<SellerEntity, Long> {
     Optional<SellerEntity> findByEmail(String username);
     Optional<SellerEntity> findByPhone(String username);
 
+    Boolean existsByEmail(String email);
+    Boolean existsByPhone(String phone);
+
 }

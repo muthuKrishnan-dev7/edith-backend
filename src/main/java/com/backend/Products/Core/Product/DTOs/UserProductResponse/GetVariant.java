@@ -1,4 +1,4 @@
-package com.backend.Products.Core.Product.DTOs.GetRequest;
+package com.backend.Products.Core.Product.DTOs.UserProductResponse;
 
 import java.math.BigDecimal;
 import java.util.List;

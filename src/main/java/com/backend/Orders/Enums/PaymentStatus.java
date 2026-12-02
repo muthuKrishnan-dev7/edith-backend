@@ -1,7 +1,6 @@
 package com.backend.Orders.Enums;
 
 public enum PaymentStatus {
-
     PENDING("Pending", false),
     PAID("Paid", true),
     FAILED("Failed", false),

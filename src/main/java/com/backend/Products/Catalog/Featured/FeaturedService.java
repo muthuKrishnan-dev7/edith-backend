@@ -1,6 +1,6 @@
 package com.backend.Products.Catalog.Featured;
 
-import com.backend.Global_DTOs.ApiResponseMsg;
+import com.backend.Common.DTOs.ApiResponseMsg;
 import com.backend.Products.Catalog.Featured.DTOs.RequestFeature;
 import com.backend.Products.Catalog.Featured.DTOs.ResponseFeature;
 import org.springframework.stereotype.Service;

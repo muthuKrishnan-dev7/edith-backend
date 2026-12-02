@@ -1,6 +1,6 @@
 package com.backend.Products.Catalog.Material;
 
-import com.backend.Global_DTOs.ApiResponseMsg;
+import com.backend.Common.DTOs.ApiResponseMsg;
 import com.backend.Products.Catalog.Material.DTOs.RequestMaterial;
 import com.backend.Products.Catalog.Material.DTOs.ResponseMaterial;
 import org.springframework.http.ResponseEntity;

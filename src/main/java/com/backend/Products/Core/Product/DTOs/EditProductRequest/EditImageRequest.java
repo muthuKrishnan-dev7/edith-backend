@@ -1,4 +1,4 @@
-package com.backend.Products.Core.Product.DTOs.EditRequest;
+package com.backend.Products.Core.Product.DTOs.EditProductRequest;
 
 public record EditImageRequest(
         Long imgId,

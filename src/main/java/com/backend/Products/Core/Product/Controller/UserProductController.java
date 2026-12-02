@@ -1,7 +1,7 @@
 package com.backend.Products.Core.Product.Controller;
 
 import com.backend.Products.Catalog.Categories.DTOs.GetCategory;
-import com.backend.Products.Core.Product.DTOs.GetRequest.GetProduct;
+import com.backend.Products.Core.Product.DTOs.UserProductResponse.GetProduct;
 import com.backend.Products.Core.Product.Service.UserProductService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

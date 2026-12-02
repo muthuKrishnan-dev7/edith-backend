@@ -3,6 +3,7 @@ package com.backend.Store.Store;
 import com.backend.StoreCreation.StoreType.StoreTypeEntity;
 import com.backend.StoreCreation.Themes.ThemeEntity;
 import com.backend.Subscription.SubscriptionPlans.SubscriptionPlanEntity;
+import com.backend.Users.Seller.SellerEntity;
 import com.backend.Users.User.UserEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -22,32 +23,26 @@ public class StoreEntity {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
-    private UserEntity user;
+    @JoinColumn(name = "seller_id", nullable = false)
+    private SellerEntity seller;
 
-    @Column(unique = true)
+    @Column(unique = true, nullable = false)
     private String storeCode;  // Auto-generated
     @Column(unique = true)
-    private String storeDomain;
-    private String storeName;
+    private String storeDomain=null;
+    private String storeName=null;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "store_type", nullable = true)
-    private StoreTypeEntity storeType;
+    @JoinColumn(name = "store_type")
+    private StoreTypeEntity storeType=null;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "theme_key", nullable = false)
-    private ThemeEntity theme;
+    @JoinColumn(name = "theme_key")
+    private ThemeEntity theme=null;
 
-//    @ManyToOne(fetch = FetchType.LAZY)
-//    @JoinColumn(name = "subscription", nullable = false)
-//    private SubscriptionPlanEntity subscription;
+    private LocalDate validFrom=null;
+    private LocalDate validUntil=null;
 
-    @Column(nullable = false)
-    private LocalDate validFrom;
-    @Column(nullable = false)
-    private LocalDate validUntil;
-
-    private Boolean active;
+    private Boolean active=false;
 
     @CreationTimestamp
     private LocalDateTime createdAt;

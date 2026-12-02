@@ -49,22 +49,11 @@ public class StoreBrandingEntity {
     @Column(name = "font_accent", length = 30, nullable = false)
     private String fontAccent;
 
-    // Images
-    @Column(name = "logo_url")
-    private String logoUrl;
-    @Column(name = "favicon_url")
-    private String faviconUrl;
-
     // SEO
     @Column(name = "meta_title", length = 70)
     private String metaTitle;
     @Column(name = "meta_description", length = 160)
     private String metaDescription;
-
-    // Future options
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "settings", columnDefinition = "jsonb", nullable = false)
-    private Map<String, Object> settings = new HashMap<>();
 
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt = OffsetDateTime.now();
@@ -76,6 +65,11 @@ public class StoreBrandingEntity {
 
 }
 
+
+//    // Future options
+//    @JdbcTypeCode(SqlTypes.JSON)
+//    @Column(name = "settings", columnDefinition = "jsonb", nullable = false)
+//    private Map<String, Object> settings = new HashMap<>();
 
 //  {
 //    "navbar": { "sticky": true, "showSearch": true, "variant": "centered-logo" },

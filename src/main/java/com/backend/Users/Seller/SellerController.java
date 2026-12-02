@@ -1,6 +1,6 @@
 package com.backend.Users.Seller;
 
-import com.backend.Global_DTOs.ApiResponseMsg;
+import com.backend.Common.DTOs.ApiResponseMsg;
 import com.backend.Users.User.DTOs.LoginDTOs.RequestHardLogin;
 import com.backend.Users.User.DTOs.RegisterDTOs.RegisterRequest;
 import com.backend.Users.User.DTOs.UserResult;
@@ -25,10 +25,10 @@ public class SellerController {
         this.sellerService = sellerService;
     }
 
-    //    ===== StoreOwner register =====
+    //    ==================== StoreOwner register ✅ ====================
     @PostMapping("/register")
-    public ResponseEntity<ApiResponseMsg> storeAdminRegister(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
-        UserResult result = sellerService.storeAdminRegister(request);
+    public ResponseEntity<ApiResponseMsg> registerStoreOwner(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
+        UserResult result = sellerService.registerStoreOwner(request);
         ResponseCookie cookie = ResponseCookie.from(
                         "access_token",
                         result.token()
@@ -46,7 +46,7 @@ public class SellerController {
         return ResponseEntity.ok(new ApiResponseMsg(result.message()));
     }
 
-    //    ===== StoreOwner login =====
+    //    ==================== StoreOwner login ✅ ====================
     @PostMapping("/login")
     public ResponseEntity<ApiResponseMsg> loginStoreOwner(@Valid @RequestBody RequestHardLogin request, HttpServletResponse response) {
         UserResult result = sellerService.loginStoreOwner(request);
@@ -67,9 +67,9 @@ public class SellerController {
         return ResponseEntity.ok(new ApiResponseMsg(result.message()));
     }
 
-    //    ===== Logout User =====
+    //    ==================== StoreOwner Logout ✅ ====================
     @PostMapping("/logout")
-    public ResponseEntity<ApiResponseMsg> logoutUser(HttpServletResponse response) {
+    public ResponseEntity<ApiResponseMsg> logoutStoreOwner(HttpServletResponse response) {
         ResponseCookie cookie = ResponseCookie.from(
                         "access_token",
                         ""

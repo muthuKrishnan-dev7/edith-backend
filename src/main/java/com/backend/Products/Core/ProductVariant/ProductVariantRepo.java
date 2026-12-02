@@ -6,10 +6,10 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+
 
 @Repository
 public interface ProductVariantRepo extends JpaRepository<ProductVariantEntity, Long> {
@@ -23,6 +23,21 @@ public interface ProductVariantRepo extends JpaRepository<ProductVariantEntity, 
 
 
 //    ==================== For SellerPurpose methods ====================
+
+    @Query("""
+        select v from ProductVariantEntity v
+        join fetch v.attributeValue
+        join fetch v.color
+        where v.product.id in :productIds
+          and v.deletedAt is null
+        order by v.id asc
+        """)
+    List<ProductVariantEntity> fetchVariantsByProductIds(
+            @Param("productIds") List<Long> productIds);
+
+
+
+
 
     List<ProductVariantEntity> findByProduct_Id(Long productId);
     List<ProductVariantEntity> findByProductIdAndDeletedAtIsNull(Long productId);

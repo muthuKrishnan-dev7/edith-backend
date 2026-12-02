@@ -69,10 +69,6 @@ public class SecurityConfig {
                                 "/error").permitAll()
 
                         .requestMatchers(
-                                "/api/store/storeCreation")
-                        .hasRole("STORE_APPLICANT")
-
-                        .requestMatchers(
 //                              ========== PRODUCT API PATHS ==========
                                 "/api/product/form-options",
                                 "/api/product/addProduct",

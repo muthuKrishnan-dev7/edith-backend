@@ -1,6 +1,6 @@
 package com.backend.Products.Catalog.Categories.SubCategory;
 
-import com.backend.Global_DTOs.ApiResponseMsg;
+import com.backend.Common.DTOs.ApiResponseMsg;
 import com.backend.Products.Catalog.Categories.SubCategory.DTOs.RequestSubCat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

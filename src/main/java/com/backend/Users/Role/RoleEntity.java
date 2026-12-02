@@ -16,3 +16,5 @@ public class RoleEntity {
     private String role;
 
 }
+
+// ADMIN(Me), STORE_OWNER(Seller), STORE_STAFF(Staff), CUSTOMER(Users)

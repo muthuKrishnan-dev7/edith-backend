@@ -29,9 +29,10 @@ public class ProductImageEntity {
     private String imageUrl;
     @Column(nullable = false)
     private String publicId;
+
     private Boolean isPrimary;
     private Integer sortOrder;
 
-    LocalDateTime deletedAt;
+    private LocalDateTime deletedAt=null;
 
 }

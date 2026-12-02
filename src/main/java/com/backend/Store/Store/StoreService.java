@@ -4,7 +4,7 @@ import com.backend.Core.TenantResolve.TenantContext;
 import com.backend.Exception.Custom.Store.StoreInactiveException;
 import com.backend.Exception.Custom.Store.StoreNotFoundException;
 import com.backend.Exception.Custom.User.UserNotFoundException;
-import com.backend.Global_DTOs.ApiResponseMsg;
+import com.backend.Common.DTOs.ApiResponseMsg;
 import com.backend.Store.Store.DTOs.GetStore.ResponseStoreBranding;
 import com.backend.Store.Store.DTOs.GetStore.ResponseStoreCommerce;
 import com.backend.Store.Store.DTOs.GetStore.ResponseStoreProfile;

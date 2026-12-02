@@ -1,4 +1,4 @@
-package com.backend.Global_DTOs;
+package com.backend.Common.DTOs;
 
 public record ApiResponseMsg(
         String message

@@ -32,6 +32,8 @@ public class StoreProfileEntity {
     @Column(name = "whatsapp_number", length = 30)
     private String whatsappNumber;
 
+    private Boolean whatsappEnabled; // true or false
+
     @Column(name = "instagram_url", columnDefinition = "TEXT")
     private String instagramUrl;
     @Column(name = "facebook_url", columnDefinition = "TEXT")

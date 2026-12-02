@@ -1,14 +1,12 @@
-package com.backend.Products.Core.Product.DTOs.AddRequests;
+package com.backend.Products.Core.Product.DTOs.AddProductRequest;
 
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record ImageRequest(
-        @NotBlank(message = "Image URL is required.")
-        String imageUrl,
-        @NotBlank(message = "Image public id is required.")
-        String publicId,
+        @NotNull(message = "Image file index is required.")
+        @Min(value = 0, message = "File index cannot be negative.")
+        Integer fileIndex,   // images list la entha file nu point pannum
         @NotNull(message = "Primary flag is required.")
         Boolean isPrimary,
         @NotNull(message = "Image sort order is required.")

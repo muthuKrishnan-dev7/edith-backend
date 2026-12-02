@@ -1,12 +1,12 @@
 package com.backend.Users.Seller;
 
+import com.backend.Store.Store.StoreEntity;
 import com.backend.Users.Role.RoleEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
 import java.time.LocalDateTime;
 
 @Entity
@@ -26,9 +26,15 @@ public class SellerEntity {
 
     private Boolean verified;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "store-id")
+    private StoreEntity store;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "role_id", nullable = false)
     private RoleEntity role;
+
+    private String otp;
+    private LocalDateTime otpExpiresAt;
 
     @CreationTimestamp
     @Column(updatable = false)

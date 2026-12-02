@@ -1,6 +1,6 @@
 package com.backend.Products.Catalog.Color;
 
-import com.backend.Global_DTOs.ApiResponseMsg;
+import com.backend.Common.DTOs.ApiResponseMsg;
 import com.backend.Products.Catalog.Color.DTOs.RequestColor;
 import com.backend.Products.Catalog.Color.DTOs.ResponseColor;
 import com.backend.Store.Store.StoreEntity;

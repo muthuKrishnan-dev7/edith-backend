@@ -6,11 +6,10 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+
 
 @Repository
 public interface ProductImageRepo extends JpaRepository<ProductImageEntity, Long> {
@@ -23,6 +22,19 @@ public interface ProductImageRepo extends JpaRepository<ProductImageEntity, Long
 
 
 //    ==================== For SellerPurpose methods ====================
+
+
+    @Query("""
+        select i from ProductImageEntity i
+        join fetch i.productVariant v
+        where i.product.id in :productIds
+          and i.deletedAt is null
+          and v.deletedAt is null
+        order by i.sortOrder asc, i.id asc
+        """)
+    List<ProductImageEntity> fetchImagesByProductIds(
+            @Param("productIds") List<Long> productIds);
+
 
     Optional<ProductImageEntity> findByIdAndProductVariant_Id(Long Id, Long productVariantId);
     List<ProductImageEntity> findByProductVariant_Id(Long variantId);

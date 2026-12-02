@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Table(name = "products",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"store_id"}),
+        uniqueConstraints = @UniqueConstraint(columnNames = {"store_id", "slug"}),
         indexes = {
                 @Index(columnList = "store_id")
 })
@@ -28,17 +28,14 @@ public class ProductEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "store_id", nullable = false)
     private StoreEntity store;
 
     private String name;  // name: "Men's Cotton Round Neck T-Shirt (Red)"
     @Column(columnDefinition = "TEXT")
-    private String description;
-
-    private String slug;  // slug: "mens-cotton-round-neck-tshirt-red"
-    private BigDecimal ratings;  // 4.5 / 4.7 ...
-    private Long ratingCount;  // 2367 ratings ...
+    private String description;  // ====== Editable-📝 ======
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
@@ -54,18 +51,25 @@ public class ProductEntity {
     private GenderEntity gender;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "feature_id", nullable = true)
-    private FeaturedEntity feature;
+    private FeaturedEntity feature;  // ====== Editable-📝 ======
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "material_id", nullable = false)   // nullable — material irrelevant products-ku (e.g. electronics)
     private MaterialEntity material;   // "Cotton", "Polyester" — fixed, same for all variants
 
-    private Boolean active;  // For to active/inactive the product
+    private String slug;  // slug: "mens-cotton-round-neck-tshirt-red"
+
+    private BigDecimal ratings;  // 4.5 / 4.7 ...
+    private Long ratingCount;  // 2367 ratings ...
+
+    private Boolean active;  // ====== Editable-📝 ======
 
     private LocalDateTime deletedAt = null;
 
     @CreationTimestamp
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
     @UpdateTimestamp
+    @Column(nullable = false)
     private LocalDateTime updatedAt;
 
 }

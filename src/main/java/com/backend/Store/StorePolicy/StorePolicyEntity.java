@@ -27,6 +27,10 @@ public class StorePolicyEntity {
     private String refundPolicy;
     @Column(name = "shipping_policy", columnDefinition = "TEXT")
     private String shippingPolicy;
+    @Column(name = "privacy_policy", columnDefinition = "TEXT")
+    private String privacyPolicy;
+    @Column(name = "terms_policy", columnDefinition = "TEXT")
+    private String termsPolicy;
 
     @Column(name = "help_text", columnDefinition = "TEXT")
     private String helpText;
@@ -39,3 +43,5 @@ public class StorePolicyEntity {
         this.updatedAt = OffsetDateTime.now();
     }
 }
+
+// REFUND, SHIPPING, TERMS, PRIVACY  keep one row

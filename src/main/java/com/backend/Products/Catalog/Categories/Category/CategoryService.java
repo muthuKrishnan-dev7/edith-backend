@@ -1,6 +1,6 @@
 package com.backend.Products.Catalog.Categories.Category;
 
-import com.backend.Global_DTOs.ApiResponseMsg;
+import com.backend.Common.DTOs.ApiResponseMsg;
 import com.backend.Products.Catalog.Categories.Category.DTOs.RequestCategory;
 import com.backend.Products.Catalog.Categories.Category.DTOs.ResponseCategory;
 import com.backend.Products.Catalog.Categories.Category.DTOs.ResponseCategory2;

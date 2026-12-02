@@ -1,4 +1,4 @@
-package com.backend.Products.Core.Product.DTOs.GetRequest;
+package com.backend.Products.Core.Product.DTOs.UserProductResponse;
 
 public record GetImage(
         Long id,
