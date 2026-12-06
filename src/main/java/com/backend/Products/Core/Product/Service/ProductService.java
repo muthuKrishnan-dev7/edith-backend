@@ -2,8 +2,10 @@ package com.backend.Products.Core.Product.Service;
 
 import com.backend.Cloudinary.CloudinaryMediaService;
 import com.backend.Cloudinary.DTOs.UploadResult;
+import com.backend.Common.Services.StoreAccessService;
 import com.backend.Exception.Custom.Product.*;
 import com.backend.Common.DTOs.ApiResponseMsg;
+import com.backend.Exception.Custom.Store.StoreInactiveException;
 import com.backend.Products.Catalog.Featured.FeaturedRepo;
 import com.backend.Products.Core.Product.DTOs.AddProductRequest.AddProductRequest;
 import com.backend.Products.Core.Product.DTOs.AddProductRequest.ImageRequest;
@@ -45,6 +47,7 @@ public class ProductService {
             Set.of("image/jpeg", "image/png", "image/webp");
 
     private final ProductRepo repo;
+    private final StoreAccessService storeAccessService;
     private final CloudinaryMediaService mediaService;
     private final ProductSaveService productSaveService;
     private final ProductVariantRepo variantRepo;
@@ -52,8 +55,9 @@ public class ProductService {
     private final StoreRepo storerepo;
     private final FeaturedRepo featureRepo;
 
-    public ProductService(ProductRepo repo, CloudinaryMediaService mediaService, ProductSaveService productSaveService, ProductVariantRepo variantRepo, ProductImageRepo imageRepo, StoreRepo storerepo, FeaturedRepo featureRepo) {
+    public ProductService(ProductRepo repo, StoreAccessService storeAccessService, CloudinaryMediaService mediaService, ProductSaveService productSaveService, ProductVariantRepo variantRepo, ProductImageRepo imageRepo, StoreRepo storerepo, FeaturedRepo featureRepo) {
         this.repo = repo;
+        this.storeAccessService = storeAccessService;
         this.mediaService = mediaService;
         this.productSaveService = productSaveService;
         this.variantRepo = variantRepo;
@@ -63,17 +67,18 @@ public class ProductService {
     }
 
 
-//  ============================== Add Product Method ==============================
+//  ============================== Add Product Method - ✅ ==============================
 
     public ApiResponseMsg addProduct(AddProductRequest request, List<MultipartFile> files) {
 
         Long tenantId = TenantContext.requireTenantId();
+        if(!storerepo.existsByIdAndActiveTrue(tenantId)){
+            throw new StoreInactiveException();
+        }
 
-        // STEP 1: Check everything we can BEFORE uploading
         checkFiles(files);
         checkImageMapping(request, files.size());
 
-        // STEP 2: Upload all images to Cloudinary, one by one
         String folder = "stores/" + tenantId + "/products";
         List<UploadResult> uploaded = new ArrayList<>();
 
@@ -82,12 +87,9 @@ public class ProductService {
                 uploaded.add(mediaService.upload(file, folder));
             }
 
-            // STEP 3: Save the product in DB (this has its own transaction)
             return productSaveService.saveProduct(request, uploaded);
 
         } catch (RuntimeException e) {
-            // Upload failed in the middle OR product save failed:
-            // delete whatever is already uploaded, then pass the error on.
             mediaService.deleteAll(uploaded);
             throw e;
         }
@@ -113,45 +115,47 @@ public class ProductService {
 
     // Check that each variant's fileIndex points to a real file
     private void checkImageMapping(AddProductRequest request, int fileCount) {
-        Set<Integer> usedIndexes = new HashSet<>();
+        Map<Long, Set<Integer>> filesByColor = new HashMap<>();
+        Map<Integer, Long> ownerOfFile = new HashMap<>();
 
-        for (VariantRequest variant : request.variants()) {
-            List<ImageRequest> images = variant.images();
+        for (VariantRequest v : request.variants()) {
+            Long color = v.color();
+            Set<Integer> thisVariant = new HashSet<>();
 
-            if (images.size() > 2) {
-                throw new IllegalArgumentException("Each variant can have maximum 2 images.");
+            for (ImageRequest img : v.images()) {
+                int idx = img.fileIndex();
+
+                if (idx < 0 || idx >= fileCount) {
+                    throw new IllegalArgumentException("Invalid image index: " + idx);
+                }
+                if (!thisVariant.add(idx)) {
+                    throw new IllegalArgumentException("Same image used twice in one variant.");
+                }
+                Long owner = ownerOfFile.putIfAbsent(idx, color);
+                if (owner != null && !owner.equals(color)) {
+                    throw new IllegalArgumentException("Same image file is used for different colors.");
+                }
             }
 
-            int primaryCount = 0;
-            for (ImageRequest img : images) {
-                if (img.fileIndex() >= fileCount) {
-                    throw new IllegalArgumentException("Image file index is wrong.");
-                }
-                if (!usedIndexes.add(img.fileIndex())) {
-                    throw new IllegalArgumentException("Same image file is used twice.");
-                }
-                if (Boolean.TRUE.equals(img.isPrimary())) {
-                    primaryCount++;
-                }
+            Set<Integer> existing = filesByColor.putIfAbsent(color, thisVariant);
+            if (existing != null && !existing.equals(thisVariant)) {
+                throw new IllegalArgumentException("Variants of the same color must use the same images.");
             }
-            if (primaryCount != 1) {
-                throw new IllegalArgumentException("Each variant must have exactly 1 primary image.");
-            }
-        }
 
-        // every uploaded file must be used by some variant, otherwise it would be wasted
-        if (usedIndexes.size() != fileCount) {
-            throw new IllegalArgumentException("Some uploaded images are not linked to any variant.");
+            if (ownerOfFile.size() != fileCount) {
+                throw new IllegalArgumentException("Every uploaded image must be used by a variant.");
+            }
         }
     }
 
 
 
-//  ============================== Edit Product Method ==============================
+//  ============================== Edit Product Method - ✅ ==============================
 
     @Transactional
     public ApiResponseMsg editProduct(EditProductRequest request) {
         Long tenantId = TenantContext.requireTenantId();
+        StoreEntity store = storeAccessService.requireActive(tenantId); // this method checks the store is active/not
 
         ProductEntity product = repo.findByIdAndStore_Id(request.productId(), tenantId)
                 .orElseThrow(ProductNotFoundException::new);
@@ -177,12 +181,13 @@ public class ProductService {
     }
 
 
-//  ============================== GetAll Product Method ==============================
+//  ============================== GetAll Product Method - ✅ ==============================
 
     @Transactional(readOnly = true)
     public PageResponse<ProductResponse> fetchProducts(int page, int size, String sort) {
 
-        Long storeId = TenantContext.requireTenantId();   // from token, not from the request
+        Long tenantId = TenantContext.requireTenantId();   // from token, not from the request
+        StoreEntity store = storeAccessService.requireActive(tenantId) ;
 
         // ---- safe values ----
         int safePage = Math.max(page, 0);
@@ -196,7 +201,7 @@ public class ProductService {
                 Sort.by(direction, "createdAt", "id"));
 
         // ---- Step 1: one page of products ----
-        Page<ProductEntity> productPage = repo.fetchSellerAllProducts(storeId, pageable);
+        Page<ProductEntity> productPage = repo.fetchSellerAllProducts(store.getId(), pageable);
 
         if (productPage.isEmpty()) {
             return PageResponse.from(productPage.map(p -> (ProductResponse) null));
@@ -276,11 +281,12 @@ public class ProductService {
         return new ProductResponse.NameRef(id, name);
     }
 
+
+//  ============================== GetProduct by Id - ✅ ==============================
+
     public GetProduct getProductById(Long productId) {
         Long tenantId = TenantContext.getCurrentTenantId();
-        StoreEntity store = storerepo.findById(tenantId)
-                .orElseThrow(() ->
-                        new RuntimeException("Store not found or inactive."));
+        StoreEntity store = storeAccessService.requireActive(tenantId) ;
 
         ProductEntity product = repo.findByIdAndStore_Id(
                         productId, store.getId())
@@ -338,11 +344,14 @@ public class ProductService {
     }
 
 
-//  ============================== Delete Product Method ==============================
+//  ============================== Delete Product Method - ✅ ==============================
 
     @Transactional
     public ApiResponseMsg deleteVariant(Long productId, Long variantId) {
         Long tenantId = TenantContext.requireTenantId();
+        if(!storeAccessService.isStoreActive(tenantId)){
+            throw new StoreInactiveException();
+        }
 
         ProductEntity product = repo.findByIdAndStore_Id(productId, tenantId)
                 .orElseThrow(ProductNotFoundException::new);
@@ -368,6 +377,9 @@ public class ProductService {
     @Transactional
     public ApiResponseMsg deleteProduct(Long productId) {
         Long tenantId = TenantContext.requireTenantId();
+        if(!storeAccessService.isStoreActive(tenantId)){
+            throw new StoreInactiveException();
+        }
 
         ProductEntity product = repo.findByIdAndStore_Id(productId, tenantId)
                 .orElseThrow(ProductNotFoundException::new);
@@ -395,7 +407,7 @@ public class ProductService {
 
 
 
-    //  ============================== Validate the Pricing ==============================
+    //  ============================== Validate the Pricing - ✅ ==============================
 
     private void validatePricing(BigDecimal price, BigDecimal discountPrice, Integer stock) {
         if (price == null || price.signum() <= 0) {

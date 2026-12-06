@@ -19,7 +19,6 @@ public class SubscriptionPaymentsEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "subscription_id")
-    @Column(nullable = false)
     private StoreSubscriptionEntity subscription;
 
     @Column(nullable = false)

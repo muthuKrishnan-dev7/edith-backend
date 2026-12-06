@@ -4,5 +4,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface SubscriptionPaymentsRepo extends JpaRepository<Long, SubscriptionPaymentsEntity> {
+public interface SubscriptionPaymentsRepo extends JpaRepository<SubscriptionPaymentsEntity, Long > {
 }

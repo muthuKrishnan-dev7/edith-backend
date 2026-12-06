@@ -1,6 +1,8 @@
 package com.backend.Products.Catalog.Categories.Category;
 
 import com.backend.Common.DTOs.ApiResponseMsg;
+import com.backend.Common.Services.StoreAccessService;
+import com.backend.Exception.Custom.Store.StoreInactiveException;
 import com.backend.Products.Catalog.Categories.Category.DTOs.RequestCategory;
 import com.backend.Products.Catalog.Categories.Category.DTOs.ResponseCategory;
 import com.backend.Products.Catalog.Categories.Category.DTOs.ResponseCategory2;
@@ -21,19 +23,22 @@ public class CategoryService {
 
     private final CategoryRepo repo;
     private final SubCategoryRepo subCategoryRepo;
+    private final StoreAccessService storeAccessService;
 
-    public CategoryService(CategoryRepo repo, SubCategoryRepo subCategoryRepo) {
+    public CategoryService(CategoryRepo repo, SubCategoryRepo subCategoryRepo, StoreAccessService storeAccessService) {
         this.repo = repo;
         this.subCategoryRepo = subCategoryRepo;
+        this.storeAccessService = storeAccessService;
     }
-//    Get Categories and SubCategories
+//  ============================== Get Categories & Subcategories - ✅ ==============================
     public List<ResponseCategory> getCategories() {
-        Long storeId = TenantContext.getCurrentTenantId();
-        if (storeId == null) {
-            throw new IllegalStateException("Tenant not resolved for this request");
+        Long tenantId = TenantContext.getCurrentTenantId();
+        if(!storeAccessService.isStoreActive(tenantId)){
+            throw new StoreInactiveException();
         }
+
         List<CategoryEntity> categories = repo.findByActiveTrue();
-        List<SubCategoryEntity> allSubs = subCategoryRepo.findByStore_Id(storeId);
+        List<SubCategoryEntity> allSubs = subCategoryRepo.findByStore_IdAndActiveTrue(tenantId);
         Map<Long, List<SubCategoryEntity>> groupedByCategoryId = allSubs.stream()
                 .collect(Collectors.groupingBy(sc->sc.getCategory().getId()));
 
@@ -50,11 +55,11 @@ public class CategoryService {
                 .toList();
     }
 
-//    Get Categories Only
+//  ============================== GetCategories Only - ✅ ==============================
     public List<ResponseCategory2> getCategories2() {
-        Long storeId = TenantContext.getCurrentTenantId();
-        if (storeId == null) {
-            throw new IllegalStateException("Tenant not resolved for this request");
+        Long tenantId = TenantContext.getCurrentTenantId();
+        if(!storeAccessService.isStoreActive(tenantId)){
+            throw new StoreInactiveException();
         }
         List<CategoryEntity> categoryEntityList = repo.findByActiveTrue();
         List<ResponseCategory2> response = new ArrayList<>();
@@ -68,7 +73,7 @@ public class CategoryService {
         return response;
     }
 
-//    Add Category
+//  ============================== Add Category - ✅ ==============================
     public ApiResponseMsg addCategory(RequestCategory request){
         CategoryEntity category = new CategoryEntity();
         category.setCategoryName(request.categoryName().trim().toUpperCase(Locale.ROOT));

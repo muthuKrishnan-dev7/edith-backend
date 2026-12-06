@@ -1,4 +1,4 @@
-package com.backend.Media;
+package com.backend.Media.Enums;
 
 public enum MediaType {
     IMAGE,

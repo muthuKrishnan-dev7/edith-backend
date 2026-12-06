@@ -17,6 +17,6 @@ public interface SubCategoryRepo extends JpaRepository<SubCategoryEntity, Long> 
 
 //    ============================= For SellerPurpose ============================
 
-    List<SubCategoryEntity> findByStore_Id(Long storeId);
+    List<SubCategoryEntity> findByStore_IdAndActiveTrue(Long storeId);
 
 }

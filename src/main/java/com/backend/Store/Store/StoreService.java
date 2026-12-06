@@ -50,110 +50,110 @@ public class StoreService {
         this.storeCommerceRepo = storeCommerceRepo;
     }
 
-    //    ===== Create Store =====
-    @Transactional
-    public ApiResponseMsg createStore(RequestCreateStore request) {
-
-        Long userId = (Long) SecurityContextHolder
-                .getContext()
-                .getAuthentication()
-                .getPrincipal();
-        UserEntity applicant = userRepo.findById(userId)
-                .orElseThrow(UserNotFoundException::new);
-        if (!"STORE_APPLICANT".equals(applicant.getRole().getRole())) {
-            throw new RuntimeException("User is not a store applicant");
-        }
-
-        StoreEntity store = new StoreEntity();
-        store.setStoreDomain(request.storeDomain());
-        store.setUser(applicant);
-        StoreTypeEntity storeType = storeTypeRepo.findById(request.storeType())
-                .orElseThrow(()->new RuntimeException("Store Type not exist"));
-        store.setStoreType(storeType);
-        store.setActive(true);
-        repo.save(store);
-        String storeCode = String.format(
-                "ST%03d",
-                store.getId()
-        );
-        store.setStoreCode(storeCode);
-
-        return new ApiResponseMsg(
-                "Store created successfully"
-        );
-    }
-
-
-//    ======================= Store Config =======================
-    @Transactional(readOnly = true)
-    public ResponseStoreTheme getStoreConfig() {
-
-        Long storeId = TenantContext.getCurrentTenantId();
-        StoreEntity store = repo.findById(storeId)
-                .orElseThrow(StoreNotFoundException::new);
-
-        if (!store.getActive()) {
-            throw new StoreInactiveException();
-        }
-        if (store.getValidUntil() == null || store.getValidUntil().isBefore(LocalDate.now())) {
-            throw new StoreInactiveException();
-        }
-
-        StoreBrandingEntity branding = storeBrandingRepo.findById(storeId)
-                .orElseThrow(() -> new IllegalStateException("Branding not configured for store " + storeId));
-
-        StoreProfileEntity profile = storeProfileRepo.findById(storeId)
-                .orElseThrow(() -> new IllegalStateException("Profile not configured for store " + storeId));
-
-        StoreCommerceEntity commerce = storeCommerceRepo.findById(storeId)
-                .orElseThrow(() -> new IllegalStateException("Commerce settings not configured for store " + storeId));
-
-        //  Response build
-        return new ResponseStoreTheme(
-                store.getId(),
-                store.getTheme().getThemeName(),
-                store.getStoreName(),
-
-                new ResponseStoreBranding(
-                        branding.getPrimaryColor(),
-                        branding.getSecondaryColor(),
-                        branding.getAccentColor(),
-                        branding.getBackgroundColor(),
-                        branding.getTextPrimary(),
-                        branding.getTextSecondary(),
-                        branding.getTextInverse(),
-                        branding.getFontHeading(),
-                        branding.getFontBody(),
-                        branding.getFontAccent(),
-                        branding.getLogoUrl(),
-                        branding.getMetaTitle(),
-                        branding.getMetaDescription()
-                ),
-
-                new ResponseStoreProfile(
-                        profile.getShortDescription(),
-                        profile.getAboutDescription(),
-                        profile.getContactEmail(),
-                        profile.getContactPhone(),
-                        profile.getWhatsappNumber(),
-                        profile.getInstagramUrl(),
-                        profile.getFacebookUrl(),
-                        profile.getXUrl(),
-                        profile.getYoutubeUrl(),
-                        profile.getAddressLine(),
-                        profile.getCity(),
-                        profile.getState(),
-                        profile.getPostalCode(),
-                        profile.getCountry(),
-                        profile.getSupportHours()
-                ),
-
-                new ResponseStoreCommerce(
-                        commerce.getCurrencyCode(),
-                        commerce.getCurrencySymbol()
-                )
-        );
-    }
+//    //    ===== Create Store =====
+//    @Transactional
+//    public ApiResponseMsg createStore(RequestCreateStore request) {
+//
+//        Long userId = (Long) SecurityContextHolder
+//                .getContext()
+//                .getAuthentication()
+//                .getPrincipal();
+//        UserEntity applicant = userRepo.findById(userId)
+//                .orElseThrow(UserNotFoundException::new);
+//        if (!"STORE_APPLICANT".equals(applicant.getRole().getRole())) {
+//            throw new RuntimeException("User is not a store applicant");
+//        }
+//
+//        StoreEntity store = new StoreEntity();
+//        store.setStoreDomain(request.storeDomain());
+//        store.setUser(applicant);
+//        StoreTypeEntity storeType = storeTypeRepo.findById(request.storeType())
+//                .orElseThrow(()->new RuntimeException("Store Type not exist"));
+//        store.setStoreType(storeType);
+//        store.setActive(true);
+//        repo.save(store);
+//        String storeCode = String.format(
+//                "ST%03d",
+//                store.getId()
+//        );
+//        store.setStoreCode(storeCode);
+//
+//        return new ApiResponseMsg(
+//                "Store created successfully"
+//        );
+//    }
+//
+//
+////    ======================= Store Config =======================
+//    @Transactional(readOnly = true)
+//    public ResponseStoreTheme getStoreConfig() {
+//
+//        Long storeId = TenantContext.getCurrentTenantId();
+//        StoreEntity store = repo.findById(storeId)
+//                .orElseThrow(StoreNotFoundException::new);
+//
+//        if (!store.getActive()) {
+//            throw new StoreInactiveException();
+//        }
+//        if (store.getValidUntil() == null || store.getValidUntil().isBefore(LocalDate.now())) {
+//            throw new StoreInactiveException();
+//        }
+//
+//        StoreBrandingEntity branding = storeBrandingRepo.findById(storeId)
+//                .orElseThrow(() -> new IllegalStateException("Branding not configured for store " + storeId));
+//
+//        StoreProfileEntity profile = storeProfileRepo.findById(storeId)
+//                .orElseThrow(() -> new IllegalStateException("Profile not configured for store " + storeId));
+//
+//        StoreCommerceEntity commerce = storeCommerceRepo.findById(storeId)
+//                .orElseThrow(() -> new IllegalStateException("Commerce settings not configured for store " + storeId));
+//
+//        //  Response build
+//        return new ResponseStoreTheme(
+//                store.getId(),
+//                store.getTheme().getThemeName(),
+//                store.getStoreName(),
+//
+//                new ResponseStoreBranding(
+//                        branding.getPrimaryColor(),
+//                        branding.getSecondaryColor(),
+//                        branding.getAccentColor(),
+//                        branding.getBackgroundColor(),
+//                        branding.getTextPrimary(),
+//                        branding.getTextSecondary(),
+//                        branding.getTextInverse(),
+//                        branding.getFontHeading(),
+//                        branding.getFontBody(),
+//                        branding.getFontAccent(),
+//                        branding.getLogoUrl(),
+//                        branding.getMetaTitle(),
+//                        branding.getMetaDescription()
+//                ),
+//
+//                new ResponseStoreProfile(
+//                        profile.getShortDescription(),
+//                        profile.getAboutDescription(),
+//                        profile.getContactEmail(),
+//                        profile.getContactPhone(),
+//                        profile.getWhatsappNumber(),
+//                        profile.getInstagramUrl(),
+//                        profile.getFacebookUrl(),
+//                        profile.getXUrl(),
+//                        profile.getYoutubeUrl(),
+//                        profile.getAddressLine(),
+//                        profile.getCity(),
+//                        profile.getState(),
+//                        profile.getPostalCode(),
+//                        profile.getCountry(),
+//                        profile.getSupportHours()
+//                ),
+//
+//                new ResponseStoreCommerce(
+//                        commerce.getCurrencyCode(),
+//                        commerce.getCurrencySymbol()
+//                )
+//        );
+//    }
 
 
 }

@@ -23,10 +23,10 @@ public class TenantResolverFilter extends OncePerRequestFilter {
 
     private static final Set<String> SKIP_PATHS = Set.of(
 //            ========== AUTH API PATHS ==========
-            "/api/auth/admin/register",
-            "/api/auth/admin/login",
-            "/api/auth/admin/logout",
-            "/api/store/storeCreation",
+            "/api/auth/seller/register",
+            "/api/auth/seller/login",
+            "/api/auth/seller/logout",
+            "/api/auth/seller/login-me",
 //            ========== PRODUCT API PATHS ==========
             "/api/product/form-options",
             "/api/product/addProduct",
@@ -45,7 +45,10 @@ public class TenantResolverFilter extends OncePerRequestFilter {
             "/api/color/delete-color",
             "/api/material/add-material",
             "/api/material/get-material",
-            "/api/material/delete-material"
+            "/api/material/delete-material",
+//            ========== MEDIA API PATHS ==========
+            "/api/sellermedia/media",
+            "/api/sellermedia/getmedia"
     );
 
     @Override

@@ -97,6 +97,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private boolean isStoreRole(String role) {
-        return "STORE_ADMIN".equals(role) || "STORE_STAFF".equals(role);
+        return "STORE_OWNER".equals(role) || "STORE_STAFF".equals(role);
     }
 }

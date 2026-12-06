@@ -1,19 +1,25 @@
 package com.backend.Media;
 
+import com.backend.Media.Enums.MediaPlacement;
+import com.backend.Media.Enums.MediaType;
+import com.backend.Store.Store.StoreEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
 @Getter @Setter
-@Table(name = "store_media")
-public class StoreMediaEntity {
+@Table(name = "store_media",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"store_id", "placement", "sort_order"}))
+public class MediaEntity {
 
     @Id
     @GeneratedValue
     private Long id;
 
-    private Long storeId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "storeId", nullable = false)
+    private StoreEntity store;
 
     @Enumerated(EnumType.STRING)
     private MediaType mediaType;       // IMAGE, VIDEO
@@ -24,6 +30,7 @@ public class StoreMediaEntity {
     private String title;
     private String url;                // Cloudinary / S3 / YouTube link
     private String publicId;           // needed to delete the file later // If Cloudinary
+    @Column(nullable = false)
     private Integer sortOrder;
 
     private Boolean active = true;

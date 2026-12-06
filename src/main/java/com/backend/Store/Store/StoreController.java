@@ -17,20 +17,20 @@ public class StoreController {
         this.serv = serv;
     }
 
-//      ============================== Store Creation ==============================
-    @PostMapping("/storeCreation")
-    public ResponseEntity<ApiResponseMsg> createStore(@RequestBody RequestCreateStore request) {
-        ApiResponseMsg response = serv.createStore(
-                request);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(response);
-    }
-
-//    ============================== Store Config ==============================
-    @GetMapping("/config")
-    public ResponseEntity<ResponseStoreTheme> getStoreConfig(){
-        ResponseStoreTheme theme = serv.getStoreConfig();
-        return ResponseEntity.ok().body(theme);
-    }
+////      ============================== Store Creation ==============================
+//    @PostMapping("/storeCreation")
+//    public ResponseEntity<ApiResponseMsg> createStore(@RequestBody RequestCreateStore request) {
+//        ApiResponseMsg response = serv.createStore(
+//                request);
+//        return ResponseEntity.status(HttpStatus.CREATED)
+//                .body(response);
+//    }
+//
+////    ============================== Store Config ==============================
+//    @GetMapping("/config")
+//    public ResponseEntity<ResponseStoreTheme> getStoreConfig(){
+//        ResponseStoreTheme theme = serv.getStoreConfig();
+//        return ResponseEntity.ok().body(theme);
+//    }
 
 }

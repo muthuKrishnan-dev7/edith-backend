@@ -8,5 +8,5 @@ import java.util.List;
 @Repository
 public interface ColorRepo extends JpaRepository<ColorEntity, Long> {
 
-    List<ColorEntity> findByStore_Id(Long storeId);
+    List<ColorEntity> findByStore_IdAndActiveTrue(Long storeId);
 }

@@ -8,6 +8,6 @@ import java.util.List;
 @Repository
 public interface MaterialRepo extends JpaRepository<MaterialEntity, Long> {
 
-    List<MaterialEntity> findByStore_Id(Long storeId);
+    List<MaterialEntity> findByStore_IdAndActiveTrue(Long storeId);
 
 }

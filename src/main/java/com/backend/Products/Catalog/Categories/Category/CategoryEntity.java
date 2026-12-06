@@ -16,6 +16,6 @@ public class CategoryEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String categoryName;
-    private Boolean active;
+    private Boolean active=true;
 
 }

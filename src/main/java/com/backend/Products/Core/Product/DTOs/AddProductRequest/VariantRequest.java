@@ -1,5 +1,6 @@
 package com.backend.Products.Core.Product.DTOs.AddProductRequest;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
@@ -21,7 +22,7 @@ public record VariantRequest(
         @DecimalMin(value = "0.01", message = "Price must be greater than 0.")
         BigDecimal price,
         @DecimalMin(value = "0", message = "Offer price cannot be negative.")
-        BigDecimal discount_price,
+        @JsonProperty("discountPrice") BigDecimal discount_price,
         @NotEmpty(message = "At least one variant image is required.")
         List<@Valid ImageRequest> images
 ) {

@@ -1,6 +1,7 @@
 package com.backend.Products.Core.Product.Service;
 
 import com.backend.Cloudinary.DTOs.UploadResult;
+import com.backend.Common.Services.StoreAccessService;
 import com.backend.Core.TenantResolve.TenantContext;
 import com.backend.Exception.Custom.Product.*;
 import com.backend.Exception.Custom.Store.StoreNotFoundException;
@@ -47,6 +48,7 @@ public class ProductSaveService {
     private final ProductVariantRepo variantRepo;
     private final ProductImageRepo imageRepo;
     private final StoreRepo storerepo;
+    private final StoreAccessService storeAccessService;
     private final CategoryRepo categoryrepo;
     private final SubCategoryRepo subCategoryRepo;
     private final FeaturedRepo featureRepo;
@@ -60,8 +62,7 @@ public class ProductSaveService {
     public ApiResponseMsg saveProduct(AddProductRequest request, List<UploadResult> uploaded) {
 
         Long tenantId = TenantContext.requireTenantId();
-        StoreEntity store = storerepo.findById(tenantId)
-                .orElseThrow(StoreNotFoundException::new);
+        StoreEntity store = storeAccessService.requireActive(tenantId); // this method checks the store is active/not & return entity
 
         // ---------- 1. Product ----------
         ProductEntity product = new ProductEntity();
@@ -158,19 +159,18 @@ public class ProductSaveService {
             variant.setSku(generateSku(store, product, v));
             variant.setStockQuantity(v.stockQuantity());
             variant.setPrice(v.price());
-            variant.setDiscount_price(v.discount_price());
+            variant.setDiscount_price(v.discount_price() != null ? v.discount_price() : v.price());
 
             // images: take the uploaded url and publicId using fileIndex
             for (ImageRequest img : v.images()) {
                 UploadResult up = uploaded.get(img.fileIndex());
-
                 ProductImageEntity image = new ProductImageEntity();
-                image.setProduct(product);
-                image.setProductVariant(variant);
                 image.setImageUrl(up.url());
                 image.setPublicId(up.publicId());
                 image.setIsPrimary(img.isPrimary());
                 image.setSortOrder(img.sortOrder());
+                image.setProduct(product);
+                image.setProductVariant(variant);;
                 images.add(image);
             }
             variants.add(variant);

@@ -69,7 +69,7 @@ public class ProductFormService {
                 .collect(Collectors.groupingBy(value -> value.getAttributeType().getId()));
 
         List<CategoryEntity> categories = categoryRepo.findByActiveTrue();
-        List<SubCategoryEntity> subCategory = subCategoryRepo.findByStore_Id(storeId);
+        List<SubCategoryEntity> subCategory = subCategoryRepo.findByStore_IdAndActiveTrue(storeId);
         Map<Long, List<SubCategoryEntity>> groupingByCategoryId = subCategory.stream()
                 .collect(Collectors.groupingBy(sc->sc.getCategory().getId()));
 
@@ -79,7 +79,7 @@ public class ProductFormService {
 
         List<GenderEntity> gender = genderRepo.findAll();
 
-        List<MaterialEntity> material = materialRepo.findByStore_Id(storeId);
+        List<MaterialEntity> material = materialRepo.findByStore_IdAndActiveTrue(storeId);
 
 //        List - 1
         List<ResponseAttribute> attributesList = attributeType.stream()

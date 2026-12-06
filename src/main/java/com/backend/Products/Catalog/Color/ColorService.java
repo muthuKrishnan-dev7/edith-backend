@@ -1,6 +1,8 @@
 package com.backend.Products.Catalog.Color;
 
 import com.backend.Common.DTOs.ApiResponseMsg;
+import com.backend.Common.Services.StoreAccessService;
+import com.backend.Exception.Custom.Product.ColorNotFoundException;
 import com.backend.Products.Catalog.Color.DTOs.RequestColor;
 import com.backend.Products.Catalog.Color.DTOs.ResponseColor;
 import com.backend.Store.Store.StoreEntity;
@@ -15,16 +17,19 @@ public class ColorService {
 
     private final ColorRepo repo;
     private final StoreRepo storeRepo;
+    private final StoreAccessService storeAccessService;
 
-    public ColorService(ColorRepo repo, StoreRepo storeRepo) {
+    public ColorService(ColorRepo repo, StoreRepo storeRepo, StoreAccessService storeAccessService) {
         this.repo = repo;
         this.storeRepo = storeRepo;
+        this.storeAccessService = storeAccessService;
     }
 
+//  ============================== Add Color Method - ✅ ==============================
+
     public ApiResponseMsg addColor(RequestColor request) {
-        Long storeId = TenantContext.requireTenantId();
-        StoreEntity store = storeRepo.findById(storeId)
-                .orElseThrow(()->new RuntimeException("Store Not found / Invalid Credentials."));
+        Long tenantId = TenantContext.requireTenantId();
+        StoreEntity store = storeAccessService.requireActive(tenantId);
 
         ColorEntity color = new ColorEntity();
         color.setStore(store);
@@ -34,9 +39,12 @@ public class ColorService {
         return new ApiResponseMsg("Color added successfully.");
     }
 
+
+//  ============================== Get All Color Method - ✅ ==============================
+
     public List<ResponseColor> getColor() {
-        Long storeId = TenantContext.requireTenantId();
-        List<ColorEntity> colors = repo.findByStore_Id(storeId);
+        Long tenantId = TenantContext.requireTenantId();
+        List<ColorEntity> colors = repo.findByStore_IdAndActiveTrue(tenantId);
         return colors.stream()
                 .map(color -> new ResponseColor(
                         color.getId(),
@@ -45,9 +53,13 @@ public class ColorService {
                 )).toList();
     }
 
+
+//  ============================== Delete Color Method - ✅ ==============================
+
     public ApiResponseMsg deleteColor(Long id) {
-        ColorEntity color = repo.findById(id).orElseThrow(()->new RuntimeException("Color Not Found"));
-        repo.delete(color);
+        ColorEntity color = repo.findById(id).orElseThrow(ColorNotFoundException::new);
+        color.setActive(false);
+        repo.save(color);
         return new ApiResponseMsg("Color deleted successfully.");
     }
 }

@@ -11,10 +11,11 @@ import java.util.Optional;
 public interface StoreRepo extends JpaRepository<StoreEntity, Long> {
 
     Optional<StoreEntity> findByIdAndActiveTrue(Long tenantId);
+    Boolean existsByIdAndActiveTrue(Long tenantId);
 
     Optional<StoreEntity> findByStoreDomainAndActiveTrue(String storeDomain);
 
-    @Query("select s.id from StoreEntity s where s.user.id = :userId")
+    @Query("select s.id from StoreEntity s where s.seller.id = :userId")
     Optional<Long> findIdByUserId(@Param("userId") Long userId);
 
 

@@ -1,6 +1,6 @@
 package com.backend.Products.Catalog.Categories.SubCategory;
 
-import com.backend.Media.StoreMediaEntity;
+import com.backend.Media.MediaEntity;
 import com.backend.Products.Catalog.Categories.Category.CategoryEntity;
 import com.backend.Store.Store.StoreEntity;
 import jakarta.persistence.*;
@@ -23,9 +23,13 @@ public class SubCategoryEntity {
     private CategoryEntity category;
 
     private String subcategoryName;
+    private String imageUrl;      // null for now
+    private String publicId;      // null for now 
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "subcategory_image")
-    private StoreMediaEntity media;
+    private MediaEntity media;
+
+    private Boolean active=true;
 
 }

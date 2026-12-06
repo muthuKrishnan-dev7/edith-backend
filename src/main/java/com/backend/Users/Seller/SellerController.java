@@ -9,11 +9,11 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
 import java.time.Duration;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth/seller")
@@ -87,6 +87,15 @@ public class SellerController {
         return ResponseEntity.ok(
                 new ApiResponseMsg("Logged out successfully")
         );
+    }
+
+    //    ==================== StoreOwner Login Check ✅ ====================
+    @GetMapping("/login-me")
+    public ResponseEntity<?> me(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(401).build();
+        }
+        return ResponseEntity.ok(Map.of("loggedIn", true, "name", authentication.getName()));
     }
 
 }

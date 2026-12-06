@@ -26,7 +26,7 @@ public class StoreEntity {
     @JoinColumn(name = "seller_id", nullable = false)
     private SellerEntity seller;
 
-    @Column(unique = true, nullable = false)
+    @Column(unique = true, nullable = true)
     private String storeCode;  // Auto-generated
     @Column(unique = true)
     private String storeDomain=null;
