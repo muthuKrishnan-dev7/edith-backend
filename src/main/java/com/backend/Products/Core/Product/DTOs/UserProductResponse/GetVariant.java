@@ -13,6 +13,7 @@ public record GetVariant(
         Integer stockQuantity,
         BigDecimal price,
         BigDecimal discount_price,
+        Boolean active,
         List<GetImage> images
 ) {
 }

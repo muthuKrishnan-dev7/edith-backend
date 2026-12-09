@@ -1,6 +1,8 @@
 package com.backend.Users.Seller;
 
 import com.backend.Common.DTOs.ApiResponseMsg;
+import com.backend.Users.Seller.DTOs.EditProfile;
+import com.backend.Users.Seller.DTOs.GetProfile;
 import com.backend.Users.User.DTOs.LoginDTOs.RequestHardLogin;
 import com.backend.Users.User.DTOs.RegisterDTOs.RegisterRequest;
 import com.backend.Users.User.DTOs.UserResult;
@@ -97,5 +99,22 @@ public class SellerController {
         }
         return ResponseEntity.ok(Map.of("loggedIn", true, "name", authentication.getName()));
     }
+
+    //    ==================== GetSeller Details ✅ ====================
+    @GetMapping("/getProfile")
+    public ResponseEntity<GetProfile> getProfile(){
+        GetProfile profile = sellerService.getProfile();
+        return ResponseEntity.ok().body(profile);
+
+    }
+
+    //    ==================== GetSeller Details ✅ ====================
+    @PatchMapping("/editProfile")
+    public ResponseEntity<ApiResponseMsg> editProfile(@Valid EditProfile request){
+        ApiResponseMsg responseMsg = sellerService.editProfile(request);
+        return ResponseEntity.ok().body(responseMsg);
+
+    }
+
 
 }

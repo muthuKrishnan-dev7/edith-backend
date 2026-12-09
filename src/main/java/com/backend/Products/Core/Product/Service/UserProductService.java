@@ -175,6 +175,7 @@ public class UserProductService {
                 v.getStockQuantity(),
                 v.getPrice(),
                 v.getDiscount_price(),
+                v.getActive(),
                 images
         );
     }

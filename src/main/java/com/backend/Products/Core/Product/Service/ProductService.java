@@ -6,6 +6,7 @@ import com.backend.Common.Services.StoreAccessService;
 import com.backend.Exception.Custom.Product.*;
 import com.backend.Common.DTOs.ApiResponseMsg;
 import com.backend.Exception.Custom.Store.StoreInactiveException;
+import com.backend.Products.Catalog.Featured.FeaturedEntity;
 import com.backend.Products.Catalog.Featured.FeaturedRepo;
 import com.backend.Products.Core.Product.DTOs.AddProductRequest.AddProductRequest;
 import com.backend.Products.Core.Product.DTOs.AddProductRequest.ImageRequest;
@@ -155,29 +156,75 @@ public class ProductService {
     @Transactional
     public ApiResponseMsg editProduct(EditProductRequest request) {
         Long tenantId = TenantContext.requireTenantId();
-        StoreEntity store = storeAccessService.requireActive(tenantId); // this method checks the store is active/not
+        storeAccessService.requireActive(tenantId);
 
         ProductEntity product = repo.findByIdAndStore_Id(request.productId(), tenantId)
                 .orElseThrow(ProductNotFoundException::new);
 
-        product.setDescription(request.description());
-        product.setActive(request.active());
-        product.setFeature(request.featured() == null ? null
-                : featureRepo.findById(request.featured())
-                .orElseThrow(FeatureNotFoundException::new));
-
-        for (EditVariantRequest v : request.variants()) {
-            ProductVariantEntity variant = variantRepo
-                    .findByIdAndProduct_Id(v.VariantId(), product.getId())
-                    .orElseThrow(ProductVariantNotFoundException::new);
-
-            validatePricing(v.price(), v.discountPrice(), v.stockQuantity());
-            variant.setPrice(v.price());
-            variant.setDiscount_price(v.discountPrice());
-            variant.setStockQuantity(v.stockQuantity());
-            variant.setActive(v.active());
+        // ---------- Product fields (null = maathala) ----------
+        if (request.description() != null) {
+            if (request.description().isBlank()) {
+                throw new IllegalArgumentException("Description cannot be empty.");
+            }
+            product.setDescription(request.description().trim());
         }
+        if (request.active() != null) {
+            product.setActive(request.active());
+        }
+        if (Boolean.TRUE.equals(request.featureChanged())) {
+            product.setFeature(request.featured() == null ? null
+                    : featureRepo.findById(request.featured())
+                    .orElseThrow(FeatureNotFoundException::new));
+        }
+
+        // ---------- Variants ----------
+        if (request.variants() != null) {
+            for (EditVariantRequest v : request.variants()) {
+                ProductVariantEntity variant = variantRepo
+                        .findByIdAndProduct_Id(v.variantId(), product.getId())
+                        .orElseThrow(ProductVariantNotFoundException::new);
+
+                BigDecimal newPrice = v.price() != null ? v.price() : variant.getPrice();
+
+                BigDecimal newDiscount;
+                if (v.discountPrice() != null) {
+                    newDiscount = v.discountPrice();
+                } else if (v.price() != null) {
+                    newDiscount = newPrice;                  // discount illa -> price-ae
+                } else {
+                    newDiscount = variant.getDiscount_price();
+                }
+
+                int newStock = v.stockQuantity() != null ? v.stockQuantity() : variant.getStockQuantity();
+
+                validatePricing(newPrice, newDiscount, newStock);
+
+                variant.setPrice(newPrice);
+                variant.setDiscount_price(newDiscount);
+                variant.setStockQuantity(newStock);
+                if (v.active() != null) {
+                    variant.setActive(v.active());
+                }
+            }
+        }
+        // @Transactional irukkaradhaala save() thevai illa, maathina entity thaanave save aagum
+
         return new ApiResponseMsg("Product updated successfully.");
+    }
+
+    private void validatePricing(BigDecimal price, BigDecimal discountPrice, int stock) {
+        if (price == null || price.signum() <= 0) {
+            throw new IllegalArgumentException("Price must be greater than 0.");
+        }
+        if (discountPrice == null || discountPrice.signum() <= 0) {
+            throw new IllegalArgumentException("Discount price must be greater than 0.");
+        }
+        if (discountPrice.compareTo(price) > 0) {
+            throw new IllegalArgumentException("Discount price cannot be greater than price.");
+        }
+        if (stock < 0) {
+            throw new IllegalArgumentException("Stock quantity must be 0 or more.");
+        }
     }
 
 
@@ -321,10 +368,13 @@ public class ProductService {
                             variant.getStockQuantity(),
                             variant.getPrice(),
                             variant.getDiscount_price(),
+                            variant.getActive(),
                             images
                     );
                 })
                 .toList();
+
+        FeaturedEntity feature = product.getFeature();
 
         return new GetProduct(
                 product.getId(),
@@ -335,8 +385,8 @@ public class ProductService {
                 product.getSubcategory().getSubcategoryName(),
                 product.getAttributeType().getAttributeName(),
                 product.getGender().getGender(),
-                product.getFeature().getIcon(),
-                product.getFeature().getLabel(),
+                feature != null ? feature.getIcon() : null,
+                feature != null ? feature.getLabel() : null,
                 product.getMaterial().getMaterialName(),
                 product.getActive(),
                 variants

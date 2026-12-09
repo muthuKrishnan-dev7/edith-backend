@@ -42,14 +42,12 @@ public class ProductController {
 
     // ====================== Edit Product -✅ ======================
     @PatchMapping("/editProduct")
-    public ResponseEntity<ApiResponseMsg> editProduct(@RequestBody EditProductRequest request) {
-        ApiResponseMsg response = serv.editProduct(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    public ResponseEntity<ApiResponseMsg> editProduct(@Valid @RequestBody EditProductRequest request) {
+        return ResponseEntity.ok(serv.editProduct(request));   // update-ku 201 illa, 200
     }
 
     // ====================== Fetch Product -✅ ======================
     @GetMapping("/fetchProducts")
-    @PreAuthorize("hasAnyRole('STORE_OWNER','STORE_STAFF')")
     public ResponseEntity<PageResponse<ProductResponse>> fetchProducts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,

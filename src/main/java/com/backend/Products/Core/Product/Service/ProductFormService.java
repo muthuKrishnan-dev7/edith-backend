@@ -1,5 +1,6 @@
 package com.backend.Products.Core.Product.Service;
 
+import com.backend.Common.Services.StoreAccessService;
 import com.backend.Products.Catalog.Attributes.AttributeType.AttributeTypeEntity;
 import com.backend.Products.Catalog.Attributes.AttributeType.AttributeTypeRepo;
 import com.backend.Products.Catalog.Attributes.AttributeValues.AttributeValuesEntity;
@@ -38,6 +39,7 @@ import java.util.stream.Collectors;
 public class ProductFormService {
 
     private final StoreRepo storeRepo;
+    private final StoreAccessService storeAccessService;
     private final AttributeTypeRepo attributeTypeRepo;
     private final AttributeValuesRepo attributeValuesRepo;
     private final CategoryRepo categoryRepo;
@@ -47,8 +49,9 @@ public class ProductFormService {
     private final GenderRepo genderRepo;
     private final MaterialRepo materialRepo;
 
-    public ProductFormService(StoreRepo storeRepo, AttributeTypeRepo attributeTypeRepo, AttributeValuesRepo attributeValuesRepo, CategoryRepo categoryRepo, SubCategoryRepo subCategoryRepo, ColorRepo colorRepo, FeaturedRepo featuredRepo, GenderRepo genderRepo, MaterialRepo materialRepo) {
+    public ProductFormService(StoreRepo storeRepo, StoreAccessService storeAccessService, AttributeTypeRepo attributeTypeRepo, AttributeValuesRepo attributeValuesRepo, CategoryRepo categoryRepo, SubCategoryRepo subCategoryRepo, ColorRepo colorRepo, FeaturedRepo featuredRepo, GenderRepo genderRepo, MaterialRepo materialRepo) {
         this.storeRepo = storeRepo;
+        this.storeAccessService = storeAccessService;
         this.attributeTypeRepo = attributeTypeRepo;
         this.attributeValuesRepo = attributeValuesRepo;
         this.categoryRepo = categoryRepo;
@@ -60,8 +63,8 @@ public class ProductFormService {
     }
 
     public ResponseProductForm getFormOptions() {
-        Long storeId = TenantContext.requireTenantId();
-        StoreEntity store = storeRepo.findById(storeId). orElseThrow(()-> new RuntimeException("Store not found"));
+        Long tenantId = TenantContext.requireTenantId();
+        StoreEntity store = storeAccessService.requireActive(tenantId);
 
         List<AttributeTypeEntity> attributeType = attributeTypeRepo.findAll();
         List<AttributeValuesEntity> attributeValues = attributeValuesRepo.findAll();
@@ -69,17 +72,17 @@ public class ProductFormService {
                 .collect(Collectors.groupingBy(value -> value.getAttributeType().getId()));
 
         List<CategoryEntity> categories = categoryRepo.findByActiveTrue();
-        List<SubCategoryEntity> subCategory = subCategoryRepo.findByStore_IdAndActiveTrue(storeId);
+        List<SubCategoryEntity> subCategory = subCategoryRepo.findByStore_IdAndActiveTrue(store.getId());
         Map<Long, List<SubCategoryEntity>> groupingByCategoryId = subCategory.stream()
                 .collect(Collectors.groupingBy(sc->sc.getCategory().getId()));
 
-        List<ColorEntity> colors = colorRepo.findAll();
+        List<ColorEntity> colors = colorRepo.findByStore_IdAndActiveTrue(store.getId());
 
         List<FeaturedEntity> feature = featuredRepo.findAll();
 
         List<GenderEntity> gender = genderRepo.findAll();
 
-        List<MaterialEntity> material = materialRepo.findByStore_IdAndActiveTrue(storeId);
+        List<MaterialEntity> material = materialRepo.findByStore_IdAndActiveTrue(store.getId());
 
 //        List - 1
         List<ResponseAttribute> attributesList = attributeType.stream()

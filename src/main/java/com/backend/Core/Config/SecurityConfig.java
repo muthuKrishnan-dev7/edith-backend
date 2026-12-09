@@ -73,7 +73,7 @@ public class SecurityConfig {
                                 "/api/product/form-options",
                                 "/api/product/addProduct",
                                 "/api/product/editProduct",
-                                "/api/product/getAllProduct",
+                                "/api/product/fetchProducts",
                                 "/api/product/getProductById",
                                 "/api/product/deleteVariant",
                                 "/api/product/deleteProduct",

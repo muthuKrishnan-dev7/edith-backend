@@ -4,11 +4,11 @@ import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 public record EditVariantRequest(
-        @NotNull(message = "ProductVariant Id cannot by null")
-        Long VariantId,
-        Integer stockQuantity,
-        BigDecimal price,
+        @NotNull(message = "Variant Id cannot be null")
+        Long variantId,
+        Integer stockQuantity,       // null = maathala
+        BigDecimal price,            // price maathina price + discountPrice rendum anuppum
         BigDecimal discountPrice,
-        Boolean active
+        Boolean active               // null = maathala
 ) {
 }
