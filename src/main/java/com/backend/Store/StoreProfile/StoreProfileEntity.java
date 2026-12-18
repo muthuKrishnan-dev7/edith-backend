@@ -16,7 +16,6 @@ public class StoreProfileEntity {
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @MapsId
     @JoinColumn(name = "store_id")
     private StoreEntity store;
 
@@ -27,12 +26,11 @@ public class StoreProfileEntity {
 
     @Column(name = "contact_email", length = 150)
     private String contactEmail;
+    private String phoneCountryCode; // Add value later and add it onto storeConfig
     @Column(name = "contact_phone", length = 30)
     private String contactPhone;
     @Column(name = "whatsapp_number", length = 30)
     private String whatsappNumber;
-
-    private Boolean whatsappEnabled; // true or false
 
     @Column(name = "instagram_url", columnDefinition = "TEXT")
     private String instagramUrl;
@@ -53,8 +51,9 @@ public class StoreProfileEntity {
     private String postalCode;
     @Column(name = "country", length = 80)
     private String country;
-    @Column(name = "support_hours", length = 100)
-    private String supportHours;
+
+    private String supportDays;     // MON-SAT
+    private String supportHours;    // 6am - 6pm
 
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt = OffsetDateTime.now();

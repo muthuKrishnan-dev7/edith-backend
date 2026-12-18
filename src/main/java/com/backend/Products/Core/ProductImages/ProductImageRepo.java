@@ -19,6 +19,14 @@ public interface ProductImageRepo extends JpaRepository<ProductImageEntity, Long
     @EntityGraph(attributePaths = "productVariant")
     List<ProductImageEntity> findByProductVariantIdIn(List<Long> variantIds);
 
+    @Query("""
+        select i from ProductImageEntity i
+        where i.productVariant.id in :variantIds
+          and i.sortOrder = 1
+          and i.deletedAt is null
+        """)
+    List<ProductImageEntity> findFirstImages(@Param("variantIds") List<Long> variantIds);
+
 
 
 //    ==================== For SellerPurpose methods ====================

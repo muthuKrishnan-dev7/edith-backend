@@ -122,6 +122,11 @@ public class ProductService {
         for (VariantRequest v : request.variants()) {
             Long color = v.color();
             Set<Integer> thisVariant = new HashSet<>();
+            int primaryCount = 0;
+
+            if (v.images().size() > 2) {
+                throw new IllegalArgumentException("Each variant can have maximum 2 images.");
+            }
 
             for (ImageRequest img : v.images()) {
                 int idx = img.fileIndex();
@@ -136,19 +141,26 @@ public class ProductService {
                 if (owner != null && !owner.equals(color)) {
                     throw new IllegalArgumentException("Same image file is used for different colors.");
                 }
+                if (Boolean.TRUE.equals(img.isPrimary())) {
+                    primaryCount++;
+                }
+            }
+
+            if (primaryCount != 1) {
+                throw new IllegalArgumentException("Each variant must have exactly 1 primary image.");
             }
 
             Set<Integer> existing = filesByColor.putIfAbsent(color, thisVariant);
             if (existing != null && !existing.equals(thisVariant)) {
                 throw new IllegalArgumentException("Variants of the same color must use the same images.");
             }
+        }   // <-- the loop ends here
 
-            if (ownerOfFile.size() != fileCount) {
-                throw new IllegalArgumentException("Every uploaded image must be used by a variant.");
-            }
+        // Check this ONCE, after all variants are processed
+        if (ownerOfFile.size() != fileCount) {
+            throw new IllegalArgumentException("Every uploaded image must be used by a variant.");
         }
     }
-
 
 
 //  ============================== Edit Product Method - ✅ ==============================

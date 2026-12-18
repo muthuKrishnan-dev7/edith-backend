@@ -6,10 +6,9 @@ import com.backend.Exception.Custom.Order.OrderNotFoundException;
 import com.backend.Exception.Custom.Product.*;
 import com.backend.Exception.Custom.Seller.EmailAlreadyExistsException;
 import com.backend.Exception.Custom.Seller.PhoneAlreadyExistsException;
-import com.backend.Exception.Custom.Store.StoreInMaintenanceException;
-import com.backend.Exception.Custom.Store.StoreInactiveException;
-import com.backend.Exception.Custom.Store.StoreNotFoundException;
-import com.backend.Exception.Custom.Store.StorePaymentNotFound;
+import com.backend.Exception.Custom.Store.*;
+import com.backend.Exception.Custom.User.InvalidOtpException;
+import com.backend.Exception.Custom.User.SessionExpiredException;
 import com.backend.Exception.Custom.User.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,6 +39,10 @@ public class GlobalExceptionHandler {
 //            =================== Order Exceptions ===================
             OrderNotFoundException.class,
             StorePaymentNotFound.class,
+            StoreBrandingNotFoundException.class,
+            StoreProfileNotFoundException.class,
+            StoreCommerceNotFoundException.class,
+            StorePolicyNotFoundException.class,
 
     })
     public ResponseEntity<String> handleNotFound(RuntimeException ex) {
@@ -86,6 +89,17 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidOtpException.class)
+    public ResponseEntity<Map<String, String>> invalidOtp(InvalidOtpException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message", e.getMessage()));
+    }
+
+    @ExceptionHandler(SessionExpiredException.class)
+    public ResponseEntity<Map<String, String>> sessionExpired(SessionExpiredException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("code", "SESSION_EXPIRED", "message", e.getMessage()));
     }
 
 }

@@ -18,7 +18,7 @@ import java.time.Duration;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/auth/seller")
+@RequestMapping("/api/v1/admin/auth")
 public class SellerController {
 
     private final SellerService sellerService;

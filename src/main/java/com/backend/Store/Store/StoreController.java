@@ -1,9 +1,6 @@
 package com.backend.Store.Store;
 
-import com.backend.Common.DTOs.ApiResponseMsg;
-import com.backend.Store.Store.DTOs.GetStore.ResponseStoreTheme;
-import com.backend.Store.Store.DTOs.RequestCreateStore;
-import org.springframework.http.HttpStatus;
+import com.backend.Store.Store.DTOs.StoreConfig.GetStoreConfig;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,20 +14,11 @@ public class StoreController {
         this.serv = serv;
     }
 
-////      ============================== Store Creation ==============================
-//    @PostMapping("/storeCreation")
-//    public ResponseEntity<ApiResponseMsg> createStore(@RequestBody RequestCreateStore request) {
-//        ApiResponseMsg response = serv.createStore(
-//                request);
-//        return ResponseEntity.status(HttpStatus.CREATED)
-//                .body(response);
-//    }
-//
-////    ============================== Store Config ==============================
-//    @GetMapping("/config")
-//    public ResponseEntity<ResponseStoreTheme> getStoreConfig(){
-//        ResponseStoreTheme theme = serv.getStoreConfig();
-//        return ResponseEntity.ok().body(theme);
-//    }
+//    ============================== Store Config ==============================
+    @GetMapping("/storeConfig")
+    public ResponseEntity<GetStoreConfig> getStoreConfig(){
+        GetStoreConfig theme = serv.getStoreConfig();
+        return ResponseEntity.ok().body(theme);
+    }
 
 }

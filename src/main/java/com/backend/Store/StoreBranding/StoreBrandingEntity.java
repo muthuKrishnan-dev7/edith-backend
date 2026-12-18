@@ -17,43 +17,45 @@ import java.util.Map;
 public class StoreBrandingEntity {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "store_id")
     private StoreEntity store;
 
-    // Colors
-    @Column(name = "primary_color", length = 7, nullable = false)
-    private String primaryColor;
-    @Column(name = "secondary_color", length = 7, nullable = false)
-    private String secondaryColor;
-    @Column(name = "accent_color", length = 7, nullable = false)
-    private String accentColor;
-    @Column(name = "background_color", length = 7, nullable = false)
-    private String backgroundColor;
-
-    // Text colors
-    @Column(name = "text_primary", length = 7, nullable = false)
-    private String textPrimary;
-    @Column(name = "text_secondary", length = 7, nullable = false)
-    private String textSecondary;
-    @Column(name = "text_inverse", length = 7, nullable = false)
-    private String textInverse ;
-
-    // Text styles (font keys)
-    @Column(name = "font_heading", length = 30, nullable = false)
-    private String fontHeading;
-    @Column(name = "font_body", length = 30, nullable = false)
-    private String fontBody;
-    @Column(name = "font_accent", length = 30, nullable = false)
-    private String fontAccent;
-
     // SEO
     @Column(name = "meta_title", length = 70)
     private String metaTitle;
     @Column(name = "meta_description", length = 160)
     private String metaDescription;
+
+    // Colors
+    @Column(name = "primary_color", length = 7)
+    private String primaryColor;
+    @Column(name = "secondary_color", length = 7)
+    private String secondaryColor;
+    @Column(name = "accent_color", length = 7)
+    private String accentColor;
+    @Column(name = "background_color", length = 7)
+    private String backgroundColor;
+
+    // Text colors
+    @Column(name = "text_primary", length = 7)
+    private String textPrimary;
+    @Column(name = "text_secondary", length = 7)
+    private String textSecondary;
+    @Column(name = "text_inverse", length = 7)
+    private String textInverse;
+
+    // Text styles (font keys)
+    @Column(name = "font_heading", length = 30)
+    private String fontHeading;
+    @Column(name = "font_body", length = 30)
+    private String fontBody;
+    @Column(name = "font_accent", length = 30)
+    private String fontAccent;
+
 
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt = OffsetDateTime.now();

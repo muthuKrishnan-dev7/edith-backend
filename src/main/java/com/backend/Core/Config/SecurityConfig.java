@@ -51,42 +51,24 @@ public class SecurityConfig {
 
                         .requestMatchers(
 //                               ========== SELLER AUTH API PATHS ==========
-                                "/api/auth/seller/login",
-                                "/api/auth/seller/register",
-                                "/api/auth/seller/logout",
+                                "/api/v1/admin/auth/**",
 //                              ========== USER AUTH API PATHS ==========
-                                "/api/auth/user/easyRegister",
-                                "/api/auth/user/easyLogin",
-                                "/api/auth/user/register",  // Hard Register
-                                "/api/auth/user/login",  // Hard Login
-                                "/api/auth/user/logout",
+                                "/api/v1/public/auth/**",
 //                               ========== STORE CONFIG API ==========
-                                "/api/store/config",
+                                "/api/store/storeConfig",
 //                               ========== PRODUCT API PATHS ==========
-                                "/api/user-product/getAllProduct",
-                                "/api/user-product/getProductById/{productId}",
-                                "/api/user-product/getCategories",
+                                "/api/v1/public/product/**",  // new type
                                 "/error").permitAll()
 
                         .requestMatchers(
 //                              ========== PRODUCT API PATHS ==========
-                                "/api/product/form-options",
-                                "/api/product/addProduct",
-                                "/api/product/editProduct",
-                                "/api/product/fetchProducts",
-                                "/api/product/getProductById",
-                                "/api/product/deleteVariant",
-                                "/api/product/deleteProduct",
+                                "/api/v1/admin/product/**",
 //                              ========== ATTRIBUTES API PATHS ==========
-                                "/api/subcategory/addsubcategory",
+                                "/api/v1/admin/color/**",
+                                "/api/v1/admin/material/**",
+                                "/api/v1/admin/subcategory/**",
                                 "/api/category/getcategory",
-                                "/api/category/getcategory&subcategory",
-                                "/api/color/add-color",
-                                "/api/color/get-color",
-                                "/api/color/delete-color",
-                                "/api/material/add-material",
-                                "/api/material/get-material",
-                                "/api/material/delete-material"
+                                "/api/category/getcategory&subcategory"
                                )
                         .hasAnyRole("STORE_OWNER", "STORE_STAFF")
                                 .anyRequest().authenticated()

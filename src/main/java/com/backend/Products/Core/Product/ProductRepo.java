@@ -15,17 +15,37 @@ import java.util.Optional;
 @Repository
 public interface ProductRepo extends JpaRepository<ProductEntity, Long> {
 
-//    ==================== For Users ====================
-    List<ProductEntity> findByStoreIdAndDeletedAtIsNullAndActiveIsTrue(Long storeId);
+
+    //    ==================== For Customers ====================
+
+    @Query(value = """
+        select p from ProductEntity p
+        where p.store.id = :storeId
+          and p.deletedAt is null
+          and p.active = true
+          and exists (select 1 from ProductVariantEntity v
+                      where v.product = p
+                        and v.active = true
+                        and v.deletedAt is null)
+        """,
+            countQuery = """
+        select count(p) from ProductEntity p
+        where p.store.id = :storeId
+          and p.deletedAt is null
+          and p.active = true
+          and exists (select 1 from ProductVariantEntity v
+                      where v.product = p
+                        and v.active = true
+                        and v.deletedAt is null)
+        """)
+    Page<ProductEntity> fetchCustomerAllProducts(
+            @Param("storeId") Long storeId,
+            Pageable pageable);
 
     Optional<ProductEntity> findByIdAndStoreIdAndDeletedAtIsNullAndActiveIsTrue(Long productId, Long id);
 
 
-
-
     //    ==================== For Sellers ====================
-
-
 
     @Query(value = """
         select p from ProductEntity p
@@ -48,8 +68,6 @@ public interface ProductRepo extends JpaRepository<ProductEntity, Long> {
             Pageable pageable);
 
 
-
-    List<ProductEntity> findByStoreIdAndDeletedAtIsNull(Long storeId);  // ===== Get All Product =====
     Optional<ProductEntity> findByIdAndStore_Id(Long productId, Long storeId); // ===== Get Product by Id for Edit =====
     boolean existsByStoreIdAndSlug(Long storeId, String slug);  // ===== Check is the added product is already exist or not =====
 

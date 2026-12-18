@@ -18,31 +18,40 @@ public class StoreCommerceEntity {
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @MapsId
     @JoinColumn(name = "store_id")
     private StoreEntity store;
 
-    @Column(name = "currency_code", columnDefinition = "CHAR(3)", nullable = false)
+    private Boolean whatsappEnabled;
+
+    @Column(name = "currency_code")
     private String currencyCode; // INR / DOLLAR
-    @Column(name = "currency_symbol", length = 5, nullable = false)
+    @Column(name = "currency_symbol")
     private String currencySymbol;  // ₹
 
-    private Boolean taxEnabled;  // For know is tax enabled or not
-    private String taxName;  // store tax name GST / VAT
-    private BigDecimal taxRate;  // store the Tax rate in % 18/22/5
-    private Boolean shippingEnabled; // For Know is shipping charge enabled or not
-    private BigDecimal shippingCharge;  // store the default shipping charge
-    private BigDecimal freeShippingAbove;  // store the min amount of start free shipping
+    private Boolean codEnabled;
+    private Boolean onlinePaymentEnabled;
 
-    @Column(name = "delivery_min_days", nullable = false)
-    private Short deliveryMinDays;
-    @Column(name = "delivery_max_days", nullable = false)
-    private Short deliveryMaxDays;
+    private Boolean shippingChargeEnabled;
+    private BigDecimal shippingCharge;
+    private Boolean freeShippingEnabled;
+    private BigDecimal freeShippingAbove;
 
-    @Column(name = "return_window_days", nullable = false)
-    private Short returnWindowDays;
-    @Column(name = "refund_processing_days", nullable = false)
-    private Short refundProcessingDays;
+    private Boolean taxEnabled;
+    private String taxName;
+    private BigDecimal taxPercentage;
+
+    @Column(name = "delivery_min_days")
+    private Integer deliveryMinDays;
+    @Column(name = "delivery_max_days")
+    private Integer deliveryMaxDays;
+
+    private Boolean returnEnabled;
+    @Column(name = "return_window_days")
+    private Integer returnWindowDays;
+
+    private Boolean refundEnabled;
+    @Column(name = "refund_processing_days")
+    private Integer refundProcessingDays;
 
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt = OffsetDateTime.now();
@@ -51,4 +60,5 @@ public class StoreCommerceEntity {
     void touch() {
         this.updatedAt = OffsetDateTime.now();
     }
+
 }

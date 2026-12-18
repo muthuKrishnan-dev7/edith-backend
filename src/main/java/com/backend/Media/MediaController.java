@@ -9,7 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/sellermedia")
+@RequestMapping("/api/v1/admin/media")
 public class MediaController {
 
     private final MediaService mediaService;

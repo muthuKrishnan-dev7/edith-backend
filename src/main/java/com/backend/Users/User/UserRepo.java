@@ -32,4 +32,6 @@ public interface UserRepo extends JpaRepository<UserEntity, Long> {
     Optional<UserEntity> findByEmail(String email);
     Optional<UserEntity> findByPhone(String phone);
 
+    Optional<UserEntity> findByIdAndStore_Id(Long id, Long storeId);
+
 }

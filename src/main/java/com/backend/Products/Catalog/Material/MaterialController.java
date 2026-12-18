@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/material")
+@RequestMapping("/api/v1/admin/material")
 public class MaterialController {
 
     private final MaterialService serv;

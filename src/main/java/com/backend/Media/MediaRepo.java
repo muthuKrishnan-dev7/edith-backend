@@ -13,4 +13,6 @@ public interface MediaRepo extends JpaRepository<MediaEntity, Long> {
 
     List<MediaEntity> findByStoreIdAndPlacementOrderBySortOrder(Long storeId, MediaPlacement placement);
 
+    List<MediaEntity> findByStoreIdAndActiveTrueOrderByPlacementAscSortOrderAsc(Long storeId);
+
 }

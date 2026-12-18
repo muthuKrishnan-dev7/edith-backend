@@ -17,7 +17,6 @@ public class StorePolicyEntity {
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @MapsId
     @JoinColumn(name = "store_id")
     private StoreEntity store;
 

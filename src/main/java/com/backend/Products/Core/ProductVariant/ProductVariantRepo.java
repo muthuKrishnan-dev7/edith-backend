@@ -19,6 +19,16 @@ public interface ProductVariantRepo extends JpaRepository<ProductVariantEntity, 
     @EntityGraph(attributePaths = {"product", "attributeValue", "color"})
     List<ProductVariantEntity> findByProductIdIn(List<Long> productIds);
 
+    @Query("""
+        select v from ProductVariantEntity v
+        join fetch v.product p
+        join fetch v.attributeValue
+        left join fetch v.color
+        where v.id in :ids
+          and p.store.id = :storeId
+        """)
+    List<ProductVariantEntity> findForCheckout(@Param("ids") List<Long> ids,
+                                               @Param("storeId") Long storeId);
 
 
 

@@ -1,4 +1,4 @@
-package com.backend.Store.Store.DTOs.GetStore;
+package com.backend.Store.Store.DTOs.StoreConfig;
 
 public record ResponseStoreProfile(
         String shortDescription,
@@ -15,6 +15,7 @@ public record ResponseStoreProfile(
         String state,
         String postalCode,
         String country,
+        String supportDays,
         String supportHours
 ) {
 }

@@ -1,7 +1,8 @@
-package com.backend.Store.Store.DTOs.GetStore;
+package com.backend.Store.StoreBranding.DTOs;
 
-public record ResponseStoreBranding(
-
+public record AddStoreBranding(
+        String metaTitle,
+        String metaDescription,
         String primaryColor,
         String secondaryColor,
         String accentColor,
@@ -11,11 +12,6 @@ public record ResponseStoreBranding(
         String textInverse,
         String fontHeading,
         String fontBody,
-        String fontAccent,
-
-        String logoUrl,
-        String metaTitle,
-        String metaDescription
-
+        String fontAccent
 ) {
 }

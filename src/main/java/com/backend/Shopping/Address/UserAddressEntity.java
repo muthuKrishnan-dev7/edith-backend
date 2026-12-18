@@ -31,6 +31,7 @@ public class UserAddressEntity {
     private String addressLine1;
     private String addressLine2;
     private String city;
+    private String district;
     private String state;
     @Pattern(regexp = "\\d{6}", message = "Invalid pincode")
     private String pincode;

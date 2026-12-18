@@ -10,6 +10,8 @@ import java.util.Optional;
 @Repository
 public interface StoreRepo extends JpaRepository<StoreEntity, Long> {
 
+    boolean existsByStoreDomain(String storeDomain);
+
     Optional<StoreEntity> findByIdAndActiveTrue(Long tenantId);
     Boolean existsByIdAndActiveTrue(Long tenantId);
 

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/color")
+@RequestMapping("/api/v1/admin/color")
 public class ColorController {
 
     private final ColorService serv;

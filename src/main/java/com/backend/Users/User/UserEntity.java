@@ -12,7 +12,8 @@ import java.time.LocalDateTime;
 @Entity
 @Getter
 @Setter
-@Table(name = "users")
+@Table(name = "users",   // keep your real table name
+        uniqueConstraints = @UniqueConstraint(columnNames = {"store_id", "phone"}))
 public class UserEntity {
     @Id
     @GeneratedValue(strategy =GenerationType.IDENTITY)
@@ -32,8 +33,11 @@ public class UserEntity {
     @JoinColumn(name = "role_id", nullable = false)
     private RoleEntity role;
 
-    private String otp;
-    private LocalDateTime otpExpiresAt;
+    // ---------- OTP ----------
+    private String otpHash;               // was "otp": rename it, and never store the plain OTP
+    private LocalDateTime otpExpiresAt;   // keep as it is
+    private LocalDateTime otpSentAt;      // new: for the 30-second resend wait
+    private Integer otpAttempts = 0;      // new: counts wrong tries
 
     @CreationTimestamp
     @Column(updatable = false)
