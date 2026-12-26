@@ -53,7 +53,7 @@ public class ProductEntity {
     @JoinColumn(name = "feature_id", nullable = true)
     private FeaturedEntity feature;  // ====== Editable-📝 ======
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "material_id", nullable = false)   // nullable — material irrelevant products-ku (e.g. electronics)
+    @JoinColumn(name = "material_id", nullable = true)   // nullable — material irrelevant products-ku (e.g. electronics)
     private MaterialEntity material;   // "Cotton", "Polyester" — fixed, same for all variants
 
     private String slug;  // slug: "mens-cotton-round-neck-tshirt-red"

@@ -34,6 +34,7 @@ public class OrderItemsEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id", nullable = false)
     private OrdersEntity order;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = true)
     private ProductEntity product;
@@ -41,27 +42,34 @@ public class OrderItemsEntity {
     @JoinColumn(name = "product_variant_id", nullable = true)
     private ProductVariantEntity productVariant;
 
-    // its need size and color ---- from that table not Id add as a String ----
-
-    // ---- Snapshot at order time (later product edits must not change old orders) ----
+    // ---------------- Snapshot at order time (later product edits must not change old orders) ----------------
     @Column(nullable = false)
     private String productName;
     private String productColor;
     private String productSize;
-    @Column(nullable = false)
-    private Integer quantity;
+    private String imageUrl;
+    private String publicId;
     private String sku;
 
-    // ---- Amounts ----
-    // lineTotal = (unitPrice * quantity) - discountAmount + taxAmount
+    // ---------------- Amounts ----------------
+    // lineTotal = (unitPrice * quantity) - (discountAmount * qty)
     @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal unitPrice;
+    private BigDecimal unitPrice;                           // Original selling price per unit  (500rs)
     @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal discountTotal = BigDecimal.ZERO;
+    private BigDecimal discountAmount = BigDecimal.ZERO;    // Discount amount per unit (500*5% = 25)
+
+    @Column(nullable = false)
+    private Integer quantity;                               // qty  (2)
+
     @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal taxAmount = BigDecimal.ZERO;
+    private BigDecimal taxableAmount;                       // (unitPrice - discountAmount) * quantity ((500-25) * 2 = 950)
     @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal lineTotal;
+    private BigDecimal taxRate;                             // tax rate  (18%)
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal taxAmount = BigDecimal.ZERO;         // taxable amount * tax rate (950 * 18% = 171)
+
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal lineTotal;                           // taxableAmount + taxAmount  (950 + 171 = 1121)
 
     @CreationTimestamp
     @Column(updatable = false)

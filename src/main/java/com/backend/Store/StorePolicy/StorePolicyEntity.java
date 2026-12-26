@@ -2,6 +2,7 @@ package com.backend.Store.StorePolicy;
 
 import com.backend.Store.Store.StoreEntity;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -20,19 +21,21 @@ public class StorePolicyEntity {
     @JoinColumn(name = "store_id")
     private StoreEntity store;
 
-    @Column(name = "return_policy", columnDefinition = "TEXT")
-    private String returnPolicy;
-    @Column(name = "refund_policy", columnDefinition = "TEXT")
-    private String refundPolicy;
-    @Column(name = "shipping_policy", columnDefinition = "TEXT")
-    private String shippingPolicy;
+    @Size(max = 10000)
     @Column(name = "privacy_policy", columnDefinition = "TEXT")
     private String privacyPolicy;
-    @Column(name = "terms_policy", columnDefinition = "TEXT")
-    private String termsPolicy;
 
-    @Column(name = "help_text", columnDefinition = "TEXT")
-    private String helpText;
+    @Size(max = 10000)
+    @Column(name = "return_and_refund", columnDefinition = "TEXT")
+    private String returnAndRefund;
+
+    @Size(max = 10000)
+    @Column(name = "shipping_policy", columnDefinition = "TEXT")
+    private String shippingPolicy;
+
+    @Size(max = 10000)
+    @Column(name = "terms_and_conditions", columnDefinition = "TEXT")
+    private String termsAndConditions;
 
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt = OffsetDateTime.now();
@@ -42,5 +45,3 @@ public class StorePolicyEntity {
         this.updatedAt = OffsetDateTime.now();
     }
 }
-
-// REFUND, SHIPPING, TERMS, PRIVACY  keep one row

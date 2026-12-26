@@ -1,89 +1,92 @@
 package com.backend.Payments;
 
-import com.backend.Exception.Custom.Order.OrderAlreadyPaidException;
-import com.backend.Exception.Custom.Order.OrderNotFoundException;
-import com.backend.Exception.Custom.Store.StorePaymentNotFound;
+import com.backend.Orders.Enums.OrderStatus;
+import com.backend.Orders.Enums.PaymentMethod;
 import com.backend.Orders.Enums.PaymentStatus;
-import com.backend.Orders.OrderItems.OrderItemsRepo;
 import com.backend.Orders.Orders.OrdersEntity;
-import com.backend.Orders.Orders.OrdersRepo;
-import com.backend.Payments.DTOs.RequestCreatePayment;
-import com.backend.Payments.DTOs.ResponsePayment;
-import com.backend.Store.Store.StoreRepo;
-import com.backend.Store.StorePaymentSetting.StorePaymentEntity;
-import com.backend.Store.StorePaymentSetting.StorePaymentRepo;
-import com.backend.Core.TenantResolve.TenantContext;
-import com.backend.Users.User.UserRepo;
-import com.razorpay.RazorpayClient;
-import com.razorpay.RazorpayException;
-import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
-import org.json.JSONObject;
-import org.springframework.security.core.context.SecurityContextHolder;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class PaymentService {
 
-    private final PaymentRepo paymentRepo;
-    private final UserRepo userRepo;
-    private final StoreRepo storeRepo;
-    private final OrdersRepo ordersRepo;
-    private final OrderItemsRepo orderItemsRepo;
-    private final StorePaymentRepo storePaymentRepo;
+    private final PaymentRepo paymentRepository;
 
-    public PaymentService(PaymentRepo paymentRepo, UserRepo userRepo, StoreRepo storeRepo, OrdersRepo ordersRepo, OrderItemsRepo orderItemsRepo, StorePaymentRepo storePaymentRepo) {
-        this.paymentRepo = paymentRepo;
-        this.userRepo = userRepo;
-        this.storeRepo = storeRepo;
-        this.ordersRepo = ordersRepo;
-        this.orderItemsRepo = orderItemsRepo;
-        this.storePaymentRepo = storePaymentRepo;
+    @Transactional
+    public void markPaid(Long storeId, String rzpOrderId, String rzpPaymentId,
+                         long paidPaise, String rzpMethod) {
+
+        PaymentEntity p = paymentRepository.findForUpdate(storeId, rzpOrderId).orElse(null);
+        if (p == null) return;                                    // theriyaadha order
+
+        if (p.getStatus() == PaymentStatus.PAID) return;          // already done, idempotent
+
+        long expected = toPaise(p);
+        if (expected != paidPaise) {
+            log.warn("Amount mismatch payment={} expected={} got={}", p.getId(), expected, paidPaise);
+            return;                                               // PAID nu mathaadhinga
+        }
+
+        p.setStatus(PaymentStatus.PAID);
+        p.setRazorpayPaymentId(rzpPaymentId);
+        p.setMethod(mapMethod(rzpMethod));
+        p.setFailureReason(null);
+
+        OrdersEntity o = p.getOrder();
+        if (o.getOrderStatus() == OrderStatus.CANCELLED) {
+            // expire aagi cancel aana apram panam vandhuchu -> manual review / refund venum
+            log.error("Paid after cancel order={} payment={}", o.getId(), p.getId());
+            return;
+        }
+        o.setPaymentStatus(PaymentStatus.PAID);
+//        o.setOrderStatus(OrderStatus.CONFIRMED);                  // unga enum value
+        o.setPaymentMethod(p.getMethod() != null ? p.getMethod() : o.getPaymentMethod());
     }
 
     @Transactional
-    public ResponsePayment getPaymentDetails(@Valid RequestCreatePayment request) throws RazorpayException {
-        Long storeId = TenantContext.getCurrentTenantId();
-        Long userId = (Long) SecurityContextHolder
-                .getContext()
-                .getAuthentication()
-                .getPrincipal();
+    public void markFailed(Long storeId, String rzpOrderId, String reason) {
+        paymentRepository.findForUpdate(storeId, rzpOrderId).ifPresent(p -> {
+            if (p.getStatus() == PaymentStatus.PAID) return;      // success ku apram failed vandhaalum ignore
+            p.setStatus(PaymentStatus.FAILED);
+            p.setFailureReason(reason);
+        });
+    }
 
-        OrdersEntity order = ordersRepo.findByIdAndStore_IdAndUser_Id(request.orderId(), storeId, userId)
-                .orElseThrow(OrderNotFoundException::new);
+    public static long toPaise(PaymentEntity p) {
+        return p.getAmount().setScale(2, RoundingMode.HALF_UP).movePointRight(2).longValueExact();
+    }
 
-        StorePaymentEntity storePayment = storePaymentRepo.findByStore_Id(storeId)
-                .orElseThrow(StorePaymentNotFound::new);
-
-        if (order.getPaymentStatus() == PaymentStatus.PAID) {
-            throw new OrderAlreadyPaidException();
+    private PaymentMethod mapMethod(String m) {
+        if (m == null) return null;
+        try {
+            return PaymentMethod.valueOf(m.toUpperCase());        // upi, card, netbanking, wallet
+        } catch (IllegalArgumentException e) {
+            return null;                                          // enum ku match aagala na null
         }
+    }
 
-        // rupees -> paise
-        BigDecimal amountInPaise = order.getLineTotal().multiply(BigDecimal.valueOf(100));
+    @Transactional
+    public void cancelPayment(String razorpayOrderId) {
+        PaymentEntity p = paymentRepository.findByRazorpayOrderId(razorpayOrderId).orElseThrow();
+        if (p.getStatus() == PaymentStatus.PENDING) {
+            p.setStatus(PaymentStatus.CANCELLED);
+            p.setFailureReason("Cancelled by user");
+        }
+    }
 
-        RazorpayClient client = new RazorpayClient(
-                storePayment.getPaymentApi(),
-                storePayment.getPaymentSecret()
-        );
-
-        JSONObject options = new JSONObject();
-        options.put("amount", amountInPaise.longValue());
-        options.put("currency", "INR");
-        options.put("receipt", "order_" + order.getId());
-
-        com.razorpay.Order rpOrder = client.orders.create(options);
-        String razorpayOrderId = rpOrder.get("id");
-
-        return new ResponsePayment(
-                order.getId(),
-                razorpayOrderId,
-                storePayment.getPaymentApi(),
-                amountInPaise,
-                "INR"
-        );
+    @Transactional
+    public void failPayment(String razorpayOrderId, String reason) {
+        PaymentEntity p = paymentRepository.findByRazorpayOrderId(razorpayOrderId).orElseThrow();
+        if (p.getStatus() == PaymentStatus.PENDING || p.getStatus() == PaymentStatus.CANCELLED) {
+            p.setStatus(PaymentStatus.FAILED);
+            p.setFailureReason(reason);
+        }
     }
 
 }

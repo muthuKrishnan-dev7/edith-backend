@@ -13,6 +13,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+
 import java.io.IOException;
 import java.util.List;
 
@@ -41,12 +42,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             if (token != null) {
                 try {
-                    Long userId = jwtService.extractUserId(token);   // invalid/expired na exception
+                    Long userId = jwtService.extractUserId(token);
                     String role = jwtService.extractRole(token);
 
-                    // Store admin / staff: tenant JWT user-oda store-la irundhu varum.
-                    // Storefront-la Origin already tenant set pannirundha adhai override pannaadhu.
-                    if (isStoreRole(role) && TenantContext.getCurrentTenantId() == null) {
+                    // Store owner/staff: Origin enna sonnaalum user-oda store dhaan
+                    if (isStoreRole(role)) {
                         Long storeId = storeRepo.findIdByUserId(userId).orElse(null);
 
                         if (storeId == null) {
@@ -67,28 +67,33 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authentication);
 
                 } catch (JwtException | IllegalArgumentException e) {
-                    SecurityContextHolder.clearContext();   // invalid token: auth set aagaadhu
+                    SecurityContextHolder.clearContext();
                 }
             }
 
-            filterChain.doFilter(request, response);   // oru thadava mattum
+            filterChain.doFilter(request, response);
 
         } finally {
             if (tenantSetHere) {
-                TenantContext.clear();   // thread reuse-ku munnaadi clean pannanum
+                TenantContext.clear();
             }
         }
     }
 
     private String extractToken(HttpServletRequest request) {
+        String cookieName = "admin".equals(request.getHeader("X-App"))
+                ? "admin_access_token"
+                : "store_access_token";
+
         if (request.getCookies() != null) {
             for (Cookie c : request.getCookies()) {
-                if ("access_token".equals(c.getName())) {   // login-la set panna cookie name same-ah irukkanum
+                if (cookieName.equals(c.getName())) {
                     return c.getValue();
                 }
             }
         }
-        // Postman testing-ku Bearer fallback (production-la venam na remove pannalaam)
+
+        // Postman testing-ku Bearer fallback
         String authHeader = request.getHeader("Authorization");
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             return authHeader.substring(7);

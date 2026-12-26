@@ -7,5 +7,6 @@ import java.util.Optional;
 public interface StoreProfileRepo extends JpaRepository<StoreProfileEntity, Long> {
 
     Optional<StoreProfileEntity> findByStoreId(Long storeId);
+
 }
 

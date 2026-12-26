@@ -3,13 +3,16 @@ package com.backend.Orders.Orders;
 import com.backend.Orders.Enums.OrderStatus;
 import com.backend.Orders.Enums.PaymentMethod;
 import com.backend.Orders.Enums.PaymentStatus;
+import com.backend.Orders.Enums.WhatsappStatus;
 import com.backend.Store.Store.StoreEntity;
 import com.backend.Shopping.Address.AddressLabel;
 import com.backend.Users.User.UserEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import java.math.BigDecimal;
@@ -18,17 +21,30 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "orders",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"store_id", "order_number"}),
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_orders_store_order_number",
+                        columnNames = {"store_id", "order_number"}),
+                @UniqueConstraint(name = "uk_orders_store_idempotency_key",
+                        columnNames = {"store_id", "idempotency_key"})
+        },
         indexes = {
-                @Index(columnList = "store_id"),
+                @Index(name = "idx_orders_store_created_at",
+                        columnList = "store_id, created_at")
         })
-@Data
+@Getter @Setter
 @NoArgsConstructor
 public class OrdersEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "idempotency_key", nullable = false, length = 64)
+    private String idempotencyKey;
+    @Column(name = "request_hash", nullable = false, length = 64)
+    private String requestHash;
+    @Column(name = "razorpay_order_id")
+    private String razorpayOrderId;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "store_id", nullable = false)
@@ -37,14 +53,13 @@ public class OrdersEntity {
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
 
-    @Column(name = "order_number", unique = true, nullable = false, updatable = false)
+    @Column(name = "order_number", nullable = false, updatable = false)
     private String orderNumber; // auto generated
 
-    // ---- Status ----
+    // ---------------- Status ----------------
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private OrderStatus orderStatus = OrderStatus.PENDING;
-    // Current payment state (full attempt history is in the payments table)
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PaymentStatus paymentStatus = PaymentStatus.PENDING;
@@ -52,27 +67,31 @@ public class OrdersEntity {
     @Column(nullable = false)
     private PaymentMethod paymentMethod = PaymentMethod.NONE;
 
-    // ---- Amounts ----
-    // totalAmount = subTotal - discountAmount + taxAmount + shippingAmount + platformFee
+    @Enumerated(EnumType.STRING)
+    private WhatsappStatus whatsappStatus = WhatsappStatus.NOT_SENT;
+
+    // ---------------- Amounts ----------------
+    // LineTotal = subTotal - discountAmount + taxAmount + shippingAmount + platformFee
     @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal subTotal = BigDecimal.ZERO;
+    private BigDecimal subTotal = BigDecimal.ZERO;          // Sum of (unitPrice * quantity) of all products
     @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal discountTotal = BigDecimal.ZERO;
+    private BigDecimal discountTotal = BigDecimal.ZERO;     // Sum of (discount per unit * quantity) of all products
     @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal taxAmount = BigDecimal.ZERO;
+    private BigDecimal taxableAmount = BigDecimal.ZERO;     // subTotal - discountTotal
     @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal shippingAmount = BigDecimal.ZERO;
+    private BigDecimal taxAmount = BigDecimal.ZERO;        // taxableAmount * tax%
     @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal platformFee = BigDecimal.ZERO; // charged to customer, not part of client's base amount
+    private BigDecimal shippingAmount = BigDecimal.ZERO;    // shipping charges
     @Column(nullable = false, precision = 12, scale = 2)
-    private BigDecimal lineTotal = BigDecimal.ZERO;
+    private BigDecimal platformFee = BigDecimal.ZERO;       // charged to customer, not part of client's base amount
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal grandTotal = BigDecimal.ZERO;        // taxableAmount + taxAmount + shippingAmount + platformFee
 
     @Column(nullable = false, length = 3)
     private String currency = "INR";
-
     private String couponCode;
 
-    // ---- Shipping ----
+    // ---------------- Shipping ----------------
     @Enumerated(EnumType.STRING)
     @Column(name = "address_label")
     private AddressLabel addressLabel;
@@ -83,6 +102,7 @@ public class OrdersEntity {
     private String addressLine1;
     private String addressLine2;
     private String city;
+    private String district;
     private String state;
     @Pattern(regexp = "\\d{6}", message = "Invalid pincode")
     private String pincode;
@@ -93,7 +113,7 @@ public class OrdersEntity {
     private String trackingNumber;
     private String courierName;
 
-    // ---- Timestamps ----
+    // ---------------- Timestamps ----------------
 
     @Column(name = "estimated_delivery_date")
     private LocalDate estimatedDeliveryDate;

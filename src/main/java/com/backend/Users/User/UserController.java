@@ -47,10 +47,10 @@ public class UserController {
 
         VerifyResult result = serv.verifyOtp(request);
 
-        ResponseCookie cookie = ResponseCookie.from("access_token", result.token())
+        ResponseCookie cookie = ResponseCookie.from("store_access_token", result.token())
                 .httpOnly(true)
-                .secure(secureCookie)      // true in production (https)
-                .sameSite("Lax")
+                .secure(secureCookie)      // true in production (https) secureCookie
+                .sameSite("Lax")   // Lax / None
                 .path("/")
                 .maxAge(Duration.ofDays(30))
                 .build();
@@ -67,7 +67,7 @@ public class UserController {
     public ResponseEntity<ApiResponseMsg> registerUser(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
         UserResult result = serv.registerUser(request);
         ResponseCookie cookie = ResponseCookie.from(
-                        "access_token",
+                        "store_access_token",
                         result.token()
                 )
                 .httpOnly(true)
@@ -88,7 +88,7 @@ public class UserController {
     public ResponseEntity<ApiResponseMsg> loginUser(@Valid @RequestBody RequestHardLogin request, HttpServletResponse response) {
         UserResult result = serv.loginUser(request);
         ResponseCookie cookie = ResponseCookie.from(
-                        "access_token",
+                        "store_access_token",
                         result.token()
                 )
                 .httpOnly(true)
@@ -108,7 +108,7 @@ public class UserController {
     @PostMapping("/logout")
     public ResponseEntity<ApiResponseMsg> logoutUser(HttpServletResponse response) {
         ResponseCookie cookie = ResponseCookie.from(
-                        "access_token",
+                        "store_access_token",
                         ""
                 )
                 .httpOnly(true)
@@ -129,7 +129,7 @@ public class UserController {
     // ---------- ME ----------
     @GetMapping("/login-me")
     public ResponseEntity<LoginMeResponse> me(
-            @CookieValue(name = "access_token", required = false) String token) {
+            @CookieValue(name = "store_access_token", required = false) String token) {
         return ResponseEntity.ok(serv.currentUser(token));
     }
 

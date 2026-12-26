@@ -185,12 +185,11 @@ public class ProductSaveService {
 
     //  ============================== Common Methods for Slug and Sku ==============================
 
-    // Example: S5-P120-C3-V7  (store 5, product 120, color 3, size value 7)
     private String generateSku(StoreEntity store, ProductEntity product, VariantRequest v) {
         return "S" + store.getId()
                 + "-P" + product.getId()
-                + "-C" + v.color()
-                + "-V" + v.attributeValue();
+                + "-C" + (v.color() != null ? v.color() : "NA")
+                + "-V" + (v.attributeValue() != null ? v.attributeValue() : "NA");
     }
 
     private String generateSlug(String name, Long storeId) {

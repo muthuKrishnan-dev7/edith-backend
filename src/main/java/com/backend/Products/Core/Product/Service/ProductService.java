@@ -8,6 +8,7 @@ import com.backend.Common.DTOs.ApiResponseMsg;
 import com.backend.Exception.Custom.Store.StoreInactiveException;
 import com.backend.Products.Catalog.Featured.FeaturedEntity;
 import com.backend.Products.Catalog.Featured.FeaturedRepo;
+import com.backend.Products.Catalog.Material.MaterialEntity;
 import com.backend.Products.Core.Product.DTOs.AddProductRequest.AddProductRequest;
 import com.backend.Products.Core.Product.DTOs.AddProductRequest.ImageRequest;
 import com.backend.Products.Core.Product.DTOs.AddProductRequest.VariantRequest;
@@ -324,6 +325,8 @@ public class ProductService {
                     nameRef(p.getGender().getId(), p.getGender().getGender()),
                     p.getFeature() == null ? null
                             : nameRef(p.getFeature().getId(), p.getFeature().getIcon()),
+                    p.getFeature() == null ? null
+                            : nameRef(p.getFeature().getId(), p.getFeature().getLabel()),
                     p.getMaterial() == null ? null
                             : nameRef(p.getMaterial().getId(), p.getMaterial().getMaterialName()),
                     p.getRatings(),
@@ -387,6 +390,7 @@ public class ProductService {
                 .toList();
 
         FeaturedEntity feature = product.getFeature();
+        MaterialEntity material = product.getMaterial();
 
         return new GetProduct(
                 product.getId(),
@@ -399,7 +403,7 @@ public class ProductService {
                 product.getGender().getGender(),
                 feature != null ? feature.getIcon() : null,
                 feature != null ? feature.getLabel() : null,
-                product.getMaterial().getMaterialName(),
+                material != null ? material.getMaterialName() : null,
                 product.getActive(),
                 variants
         );

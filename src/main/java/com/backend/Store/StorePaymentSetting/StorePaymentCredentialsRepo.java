@@ -6,6 +6,6 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface StorePaymentRepo extends JpaRepository<StorePaymentEntity, Long> {
-    Optional<StorePaymentEntity> findByStore_Id(Long storeId);
+public interface StorePaymentCredentialsRepo extends JpaRepository<StorePaymentCredentialsEntity, Long> {
+    Optional<StorePaymentCredentialsEntity> findByStoreId(Long storeId);
 }

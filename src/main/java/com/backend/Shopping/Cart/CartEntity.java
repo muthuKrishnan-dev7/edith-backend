@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "product_cart",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "variant_id"}),
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "store_id", "product_variant_id"}),
         indexes = @Index(columnList = "store_id"))
 @Getter
 @Setter

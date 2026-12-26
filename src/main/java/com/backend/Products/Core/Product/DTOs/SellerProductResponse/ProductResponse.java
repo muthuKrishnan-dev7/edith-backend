@@ -13,7 +13,8 @@ public record ProductResponse(
         NameRef subcategory,      // can be null
         NameRef attributeType,
         NameRef gender,
-        NameRef feature,          // can be null
+        NameRef featureIcon,
+        NameRef featureLabel,// can be null
         NameRef material,         // can be null
         BigDecimal ratings,
         Long ratingCount,

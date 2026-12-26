@@ -4,6 +4,7 @@ public enum PaymentStatus {
     PENDING("Pending", false),
     PAID("Paid", true),
     FAILED("Failed", false),
+    CANCELLED("Cancelled", false),
     REFUNDED("Refunded", false),
     PARTIALLY_REFUNDED("Partially refunded", false);
 

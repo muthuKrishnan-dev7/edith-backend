@@ -6,7 +6,6 @@ import com.backend.Products.Catalog.Categories.SubCategory.DTOs.ResponseSubCat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/admin/subcategory")

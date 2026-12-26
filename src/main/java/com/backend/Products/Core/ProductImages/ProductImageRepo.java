@@ -58,4 +58,8 @@ public interface ProductImageRepo extends JpaRepository<ProductImageEntity, Long
     """, nativeQuery = true)
     int deleteExpired(@Param("now") LocalDateTime now);
 
+//    ==================  method for save image url on order items ================
+    Optional<ProductImageEntity> findFirstByProductVariant_IdAndDeletedAtIsNullOrderBySortOrderAsc(Long variantId);
+
+
 }

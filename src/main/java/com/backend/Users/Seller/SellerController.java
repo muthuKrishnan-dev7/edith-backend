@@ -53,7 +53,7 @@ public class SellerController {
     public ResponseEntity<ApiResponseMsg> loginStoreOwner(@Valid @RequestBody RequestHardLogin request, HttpServletResponse response) {
         UserResult result = sellerService.loginStoreOwner(request);
         ResponseCookie cookie = ResponseCookie.from(
-                        "access_token",
+                        "admin_access_token",
                         result.token()
                 )
                 .httpOnly(true)
@@ -73,7 +73,7 @@ public class SellerController {
     @PostMapping("/logout")
     public ResponseEntity<ApiResponseMsg> logoutStoreOwner(HttpServletResponse response) {
         ResponseCookie cookie = ResponseCookie.from(
-                        "access_token",
+                        "admin_access_token",
                         ""
                 )
                 .httpOnly(true)

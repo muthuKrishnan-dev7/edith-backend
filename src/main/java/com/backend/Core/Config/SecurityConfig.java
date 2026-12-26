@@ -58,6 +58,9 @@ public class SecurityConfig {
                                 "/api/store/storeConfig",
 //                               ========== PRODUCT API PATHS ==========
                                 "/api/v1/public/product/**",  // new type
+//                               ========== TERMS & CONTACT & ABOUT API PATHS ==========
+                                "/api/v1/public/storeprofile/getContact&About",
+                                "/api/v1/public/storepolicy/getPolicies",
                                 "/error").permitAll()
 
                         .requestMatchers(
@@ -68,7 +71,9 @@ public class SecurityConfig {
                                 "/api/v1/admin/material/**",
                                 "/api/v1/admin/subcategory/**",
                                 "/api/category/getcategory",
-                                "/api/category/getcategory&subcategory"
+                                "/api/category/getcategory&subcategory",
+//                              ========== ADMIN ORDER API PATHS ==========
+                               "/api/v1/admin/order/**"
                                )
                         .hasAnyRole("STORE_OWNER", "STORE_STAFF")
                                 .anyRequest().authenticated()

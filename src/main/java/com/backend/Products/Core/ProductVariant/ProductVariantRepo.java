@@ -30,6 +30,26 @@ public interface ProductVariantRepo extends JpaRepository<ProductVariantEntity, 
     List<ProductVariantEntity> findForCheckout(@Param("ids") List<Long> ids,
                                                @Param("storeId") Long storeId);
 
+    @Query("""
+        select v from ProductVariantEntity v
+        join fetch v.product p
+        where v.id = :variantId
+          and p.id = :productId
+          and p.store.id = :storeId
+        """)
+    Optional<ProductVariantEntity> findActiveByIdAndProductIdAndStoreId(
+            @Param("variantId") Long variantId,
+            @Param("productId") Long productId,
+            @Param("storeId") Long storeId);
+
+    @Modifying
+    @Query("update ProductVariantEntity v set v.stockQuantity = v.stockQuantity - :q " +
+            "where v.id = :id and v.stockQuantity >= :q")
+    int decrementStock(@Param("id") Long id, @Param("q") int q);
+
+
+
+//    ==================== For User Order purpose methods ====================
 
 
 //    ==================== For SellerPurpose methods ====================

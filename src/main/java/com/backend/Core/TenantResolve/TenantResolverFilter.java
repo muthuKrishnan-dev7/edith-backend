@@ -6,6 +6,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
+import lombok.extern.slf4j.XSlf4j;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -14,6 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+@Slf4j
 public class TenantResolverFilter extends OncePerRequestFilter {
 
     // Header sent by the Next.js server (server-to-server calls have no Origin)
@@ -31,6 +34,8 @@ public class TenantResolverFilter extends OncePerRequestFilter {
 
     private static final Set<String> SKIP_PATHS = Set.of(
 //            ========== AUTH API PATHS ==========
+            "/api/store/store-info",
+//            ========== AUTH API PATHS ==========
             "/api/v1/admin/auth/**",
 //            ========== PRODUCT API PATHS ==========
             "/api/v1/admin/product/**",
@@ -41,7 +46,9 @@ public class TenantResolverFilter extends OncePerRequestFilter {
             "/api/category/getcategory",
             "/api/category/getcategory&subcategory",
 //            ========== MEDIA API PATHS ==========
-            "/api/v1/admin/media/**"
+            "/api/v1/admin/media/**",
+//            ========== PRODUCT API PATHS ==========
+            "/api/v1/admin/order/**"
     );
 
     // Admin panel origins (host:port, no scheme). Compared with the browser Origin.
@@ -71,16 +78,21 @@ public class TenantResolverFilter extends OncePerRequestFilter {
                 storeDomain = normalizeHost(headerValue);
 
             } else {
-                // 2. Call from a browser: use the Origin header
+                // 2. Browser call: Origin (POST), illana X-Forwarded-Host (GET via proxy)
                 String origin = request.getHeader("Origin");
-                if (origin == null || origin.isBlank()) {
-                    writeError(response, 400, "Store domain is missing");
-                    return;
+                String hostWithPort;
+
+                if (origin != null && !origin.isBlank()) {
+                    hostWithPort = extractDomain(origin);
+                } else {
+                    String forwarded = request.getHeader("X-Forwarded-Host");
+                    hostWithPort = (forwarded == null || forwarded.isBlank())
+                            ? null
+                            : forwarded.split(",")[0].trim().toLowerCase();
                 }
 
-                String hostWithPort = extractDomain(origin);
                 if (hostWithPort == null) {
-                    writeError(response, 400, "Invalid Origin header");
+                    writeError(response, 400, "Store domain is missing");
                     return;
                 }
 
@@ -91,6 +103,7 @@ public class TenantResolverFilter extends OncePerRequestFilter {
                 }
 
                 storeDomain = normalizeHost(hostWithPort);
+                log.info("hostWithPort={}, storeDomain={}", hostWithPort, storeDomain);
             }
 
             if (!VALID_HOST.matcher(storeDomain).matches()) {

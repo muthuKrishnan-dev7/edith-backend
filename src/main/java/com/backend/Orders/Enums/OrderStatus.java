@@ -7,10 +7,10 @@ public enum OrderStatus {
 
     PENDING("Pending", false),
     CONFIRMED("Confirmed", false),
-    PROCESSING("Processing", false),
+    PACKED("Packed", false),
     SHIPPED("Shipped", false),
     OUT_FOR_DELIVERY("Out for delivery", false),
-    DELIVERED("Delivered", true),
+    DELIVERED("Delivered", false),
     CANCELLED("Cancelled", true),
     RETURNED("Returned", true);
 
@@ -34,10 +34,10 @@ public enum OrderStatus {
     public Set<OrderStatus> allowedNext() {
         return switch (this) {
             case PENDING -> EnumSet.of(CONFIRMED, CANCELLED);
-            case CONFIRMED -> EnumSet.of(PROCESSING, CANCELLED);
-            case PROCESSING -> EnumSet.of(SHIPPED, CANCELLED);
-            case SHIPPED -> EnumSet.of(OUT_FOR_DELIVERY, DELIVERED);
-            case OUT_FOR_DELIVERY -> EnumSet.of(DELIVERED);
+            case CONFIRMED -> EnumSet.of(PACKED, CANCELLED);
+            case PACKED -> EnumSet.of(SHIPPED, CANCELLED);
+            case SHIPPED -> EnumSet.of(OUT_FOR_DELIVERY, DELIVERED, RETURNED);
+            case OUT_FOR_DELIVERY -> EnumSet.of(DELIVERED, RETURNED);
             case DELIVERED -> EnumSet.of(RETURNED);
             case CANCELLED, RETURNED -> EnumSet.noneOf(OrderStatus.class);
         };

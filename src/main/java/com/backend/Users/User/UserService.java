@@ -1,11 +1,9 @@
 package com.backend.Users.User;
 
-import com.backend.Common.DTOs.OtpResponse;
 import com.backend.Common.Services.StoreAccessService;
 import com.backend.Core.Security.JwtService;
 import com.backend.Exception.Custom.User.InvalidOtpException;
 import com.backend.Exception.Custom.User.SessionExpiredException;
-import com.backend.Exception.Custom.User.UserNotFoundException;
 import com.backend.Store.Store.StoreEntity;
 import com.backend.Store.Store.StoreRepo;
 import com.backend.Core.TenantResolve.TenantContext;
@@ -20,6 +18,7 @@ import com.backend.Users.User.DTOs.RegisterDTOs.RequestPhoneRegister;
 import io.jsonwebtoken.JwtException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -30,7 +29,8 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Service
-//@RequiredArgsConstructor
+@RequiredArgsConstructor
+@Slf4j
 public class UserService {
 
     private static final String DEFAULT_ROLE = "CUSTOMER";
@@ -44,18 +44,7 @@ public class UserService {
     private final OtpSender otpSender;
 
 
-    public UserService(UserRepo repo, StoreAccessService storeAccessService, StoreRepo storeRepo, PasswordEncoder passwordEncoder1, JwtService jwtService, RoleRepo roleRepo, OtpSender otpSender) {
-        this.repo = repo;
-        this.storeAccessService = storeAccessService;
-        this.storeRepo = storeRepo;
-        this.passwordEncoder = passwordEncoder1;
-        this.jwtService = jwtService;
-        this.roleRepo = roleRepo;
-        this.otpSender = otpSender;
-    }
-
-
-//    ========================= Login / Register With OTP =========================
+    //    ========================= Login / Register With OTP =========================
 
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final int OTP_VALID_SECONDS = 120;
@@ -91,6 +80,7 @@ public class UserService {
         repo.save(user);
 
         otpSender.send(phone, otp);   // if sending fails, everything here rolls back
+        log.info("DEV OTP for {} : {}", phone, otp);
 
         // the OTP goes back in the response ONLY in dev mode (provider = log)
         return new OtpSendResponse("OTP sent", "log".equals(provider) ? otp : null);

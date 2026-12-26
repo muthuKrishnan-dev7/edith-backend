@@ -12,6 +12,7 @@ import com.backend.Products.Catalog.Categories.SubCategory.DTOs.ResponseSubCat;
 import com.backend.Products.Catalog.Categories.SubCategory.SubCategoryEntity;
 import com.backend.Products.Catalog.Categories.SubCategory.SubCategoryRepo;
 import com.backend.Products.Catalog.Featured.FeaturedEntity;
+import com.backend.Products.Catalog.Material.MaterialEntity;
 import com.backend.Products.Core.Product.DTOs.SellerProductResponse.PageResponse;
 import com.backend.Products.Core.Product.DTOs.SellerProductResponse.ProductResponse;
 import com.backend.Products.Core.Product.DTOs.UserProductResponse.GetImage;
@@ -142,6 +143,8 @@ public class UserProductService {
                     nameRef(p.getGender().getId(), p.getGender().getGender()),
                     p.getFeature() == null ? null
                             : nameRef(p.getFeature().getId(), p.getFeature().getIcon()),
+                    p.getFeature() == null ? null
+                            : nameRef(p.getFeature().getId(), p.getFeature().getLabel()),
                     p.getMaterial() == null ? null
                             : nameRef(p.getMaterial().getId(), p.getMaterial().getMaterialName()),
                     p.getRatings(),
@@ -206,6 +209,7 @@ public class UserProductService {
                 .toList();
 
         FeaturedEntity feature = product.getFeature();
+        MaterialEntity material = product.getMaterial();
 
         return new GetProduct(
                 product.getId(),
@@ -218,7 +222,7 @@ public class UserProductService {
                 product.getGender().getGender(),
                 feature != null ? feature.getIcon() : null,
                 feature != null ? feature.getLabel() : null,
-                product.getMaterial().getMaterialName(),
+                material != null ? material.getMaterialName() : null,
                 product.getActive(),
                 variants
         );

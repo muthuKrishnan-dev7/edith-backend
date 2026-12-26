@@ -26,6 +26,7 @@ public class StoreProfileEntity {
 
     @Column(name = "contact_email", length = 150)
     private String contactEmail;
+    @Column(name = "phone_country_code")
     private String phoneCountryCode; // Add value later and add it onto storeConfig
     @Column(name = "contact_phone", length = 30)
     private String contactPhone;
@@ -41,14 +42,19 @@ public class StoreProfileEntity {
     @Column(name = "youtube_url", columnDefinition = "TEXT")
     private String youtubeUrl;
 
+    @Column(name = "location_url")
+    private String locationUrl;
+
     @Column(name = "address_line", length = 255)
     private String addressLine;
     @Column(name = "city", length = 80)
     private String city;
+    @Column(name = "district", length = 80)
+    private String district;
     @Column(name = "state", length = 80)
     private String state;
-    @Column(name = "postal_code", length = 15)
-    private String postalCode;
+    @Column(name = "pincode", length = 15)
+    private String pincode;
     @Column(name = "country", length = 80)
     private String country;
 

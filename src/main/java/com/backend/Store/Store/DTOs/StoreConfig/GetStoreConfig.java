@@ -11,8 +11,6 @@ public record GetStoreConfig(
         List<ResponseStoreMedia> storeMedia,
         ResponseStoreBranding storeBranding,
         ResponseStoreProfile storeProfile,
-        ResponseStoreCommerce storeCommerce,
-        ResponseStorePolicy storePolicy
-
+        ResponseStoreCommerce storeCommerce
 ) {
 }

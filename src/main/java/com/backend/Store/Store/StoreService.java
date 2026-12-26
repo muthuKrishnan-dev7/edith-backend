@@ -20,6 +20,7 @@ import com.backend.Store.StoreProfile.StoreProfileRepo;
 import com.backend.StoreCreation.StoreType.StoreTypeRepo;
 import com.backend.StoreCreation.Themes.ThemeRepo;
 import com.backend.Users.User.UserRepo;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class StoreService {
 
     private static final String DEFAULT_ROLE = "STORE_APPLICANT";
@@ -39,18 +41,6 @@ public class StoreService {
     private final StoreCommerceRepo storeCommerceRepo;
     private final StorePolicyRepo storePolicyRepo;
     private final ThemeRepo themeRepo;
-
-    public StoreService(StoreRepo repo, StoreAccessService storeAccessService, MediaRepo mediaRepo, StoreBrandingRepo storeBrandingRepo, StoreProfileRepo storeProfileRepo, StoreCommerceRepo storeCommerceRepo, StorePolicyRepo storePolicyRepo, ThemeRepo themeRepo) {
-        this.repo = repo;
-        this.storeAccessService = storeAccessService;
-        this.mediaRepo = mediaRepo;
-        this.storeBrandingRepo = storeBrandingRepo;
-        this.storeProfileRepo = storeProfileRepo;
-        this.storeCommerceRepo = storeCommerceRepo;
-        this.storePolicyRepo = storePolicyRepo;
-        this.themeRepo = themeRepo;
-    }
-
 
     @Transactional(readOnly = true)
     public GetStoreConfig getStoreConfig() {
@@ -99,17 +89,18 @@ public class StoreService {
                         b.getFontHeading(), b.getFontBody(), b.getFontAccent(),
                         b.getMetaTitle(), b.getMetaDescription()),
                 new ResponseStoreProfile(
-                        p.getShortDescription(), p.getAboutDescription(),
-                        p.getContactEmail(), p.getContactPhone(), p.getWhatsappNumber(),
-                        p.getInstagramUrl(), p.getFacebookUrl(), p.getXUrl(), p.getYoutubeUrl(),
-                        p.getAddressLine(), p.getCity(), p.getState(), p.getPostalCode(), p.getCountry(),
-                        null,                     // supportDays: table-la column illa
-                        p.getSupportHours()),
+                        p.getShortDescription(),
+                        p.getContactEmail(),
+                        p.getContactPhone(),
+                        p.getWhatsappNumber(),
+                        p.getInstagramUrl(),
+                        p.getFacebookUrl(),
+                        p.getXUrl(),
+                        p.getYoutubeUrl()),
                 new ResponseStoreCommerce(
                         c.getWhatsappEnabled(),
                         c.getCurrencyCode(),
-                        c.getCurrencySymbol()),
-                new ResponseStorePolicy(pol.getPrivacyPolicy(), pol.getTermsPolicy())
+                        c.getCurrencySymbol())
         );
     }
 

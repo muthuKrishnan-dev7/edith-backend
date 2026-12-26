@@ -6,6 +6,8 @@ import com.backend.Orders.Orders.OrdersEntity;
 import com.backend.Store.Store.StoreEntity;
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import java.math.BigDecimal;
@@ -13,11 +15,12 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "payments",
-        indexes = {
-                @Index(columnList = "store_id"),
-                @Index(columnList = "razorpay_order_id")
-        })
-@Data
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_payments_store_rzp_order", columnNames = {"store_id", "razorpay_order_id"}),
+                @UniqueConstraint(name = "uk_payments_store_rzp_payment", columnNames = {"store_id", "razorpay_payment_id"})
+        },
+        indexes = @Index(name = "idx_payments_order", columnList = "order_id"))
+@Getter @Setter
 public class PaymentEntity {
 
     @Id
@@ -31,10 +34,8 @@ public class PaymentEntity {
     @JoinColumn(name = "order_id", nullable = false)
     private OrdersEntity order;
 
-    // Created first, when you call Razorpay's create-order API
     @Column(nullable = false)
     private String razorpayOrderId;
-    // Only known after the customer pays, so nullable. Unique = webhook/verify can't double-process
     @Column(unique = true)
     private String razorpayPaymentId;
 
@@ -46,7 +47,7 @@ public class PaymentEntity {
     @Column(nullable = false)
     private PaymentStatus status = PaymentStatus.PENDING;
     @Enumerated(EnumType.STRING)
-    private PaymentMethod method; // known only after the attempt
+    private PaymentMethod method;
 
     private String failureReason;
 
