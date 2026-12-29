@@ -36,7 +36,7 @@ public class SellerController {
     public ResponseEntity<ApiResponseMsg> registerStoreOwner(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
         UserResult result = sellerService.registerStoreOwner(request);
         ResponseCookie cookie = ResponseCookie.from(
-                        "access_token",
+                        "admin_access_token",
                         result.token()
                 )
                 .httpOnly(true)

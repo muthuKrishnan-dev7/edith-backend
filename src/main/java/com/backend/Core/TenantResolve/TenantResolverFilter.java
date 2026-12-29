@@ -60,8 +60,10 @@ public class TenantResolverFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
+        String uri = request.getRequestURI();
         return "OPTIONS".equalsIgnoreCase(request.getMethod())
-                || SKIP_PATHS.contains(request.getRequestURI());
+                || uri.startsWith("/api/v1/admin/")
+                || SKIP_PATHS.contains(uri);
     }
 
     @Override
