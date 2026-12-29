@@ -24,11 +24,11 @@ import java.util.Map;
 @RequestMapping("/api/v1/public/auth")
 public class UserController {
 
+    @Value("${app.cookie.secure}") private boolean secure;
+    @Value("${app.cookie.same-site}") private String sameSite;
+
     private final UserService serv;
     private final JwtService jwtService;
-
-    @Value("${app.cookie.secure:false}")
-    private boolean secureCookie;
 
     public UserController(UserService serv, JwtService jwtService, StoreRepo storeRepo) {
         this.serv = serv;
@@ -49,8 +49,8 @@ public class UserController {
 
         ResponseCookie cookie = ResponseCookie.from("store_access_token", result.token())
                 .httpOnly(true)
-                .secure(secureCookie)      // true in production (https) secureCookie
-                .sameSite("Lax")   // Lax / None
+                .secure(secure)
+                .sameSite(sameSite)
                 .path("/")
                 .maxAge(Duration.ofDays(30))
                 .build();
@@ -59,10 +59,7 @@ public class UserController {
         return ResponseEntity.ok(result.response());
     }
 
-
-
-
-//    ===== Hard Register User =====
+//    ======================= Hard Register User =======================
     @PostMapping("/register")
     public ResponseEntity<ApiResponseMsg> registerUser(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
         UserResult result = serv.registerUser(request);
@@ -83,7 +80,7 @@ public class UserController {
         return ResponseEntity.ok(new ApiResponseMsg(result.message()));
     }
 
-//    ===== Hard Login User =====
+//    ======================= Hard Login User =======================
     @PostMapping("/login")
     public ResponseEntity<ApiResponseMsg> loginUser(@Valid @RequestBody RequestHardLogin request, HttpServletResponse response) {
         UserResult result = serv.loginUser(request);
@@ -104,7 +101,7 @@ public class UserController {
         return ResponseEntity.ok(new ApiResponseMsg(result.message()));
     }
 
-    //    ===== Logout User =====
+//    ======================= Logout User =======================
     @PostMapping("/logout")
     public ResponseEntity<ApiResponseMsg> logoutUser(HttpServletResponse response) {
         ResponseCookie cookie = ResponseCookie.from(
@@ -112,8 +109,8 @@ public class UserController {
                         ""
                 )
                 .httpOnly(true)
-                .secure(false)
-                .sameSite("Lax")
+                .secure(secure)
+                .sameSite(sameSite)
                 .path("/")
                 .maxAge(0)
                 .build();
@@ -126,11 +123,12 @@ public class UserController {
         );
     }
 
-    // ---------- ME ----------
+//    ======================= LOGIN-ME =======================
     @GetMapping("/login-me")
     public ResponseEntity<LoginMeResponse> me(
             @CookieValue(name = "store_access_token", required = false) String token) {
         return ResponseEntity.ok(serv.currentUser(token));
     }
+
 
 }

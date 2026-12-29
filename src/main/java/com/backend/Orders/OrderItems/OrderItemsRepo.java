@@ -10,7 +10,11 @@ import java.util.Optional;
 @Repository
 public interface OrderItemsRepo extends JpaRepository<OrderItemsEntity, Long> {
 
+//  ================================================== Seller Methods ==================================================
+
     List<OrderItemsEntity> findByOrderId(Long id);
+
+    List<OrderItemsEntity> findByOrder_IdInOrderById(List<Long> orderIds);
 
 
 //  ================================================== Seller Methods ==================================================

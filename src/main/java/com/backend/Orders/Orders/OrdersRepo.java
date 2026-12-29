@@ -12,6 +12,16 @@ import java.util.Optional;
 @Repository
 public interface OrdersRepo extends JpaRepository<OrdersEntity, Long> {
 
+//  ================================================== Seller Methods ==================================================
+
+    List<OrdersEntity> findTop21ByStoreIdOrderByIdDesc(long storeId);
+    List<OrdersEntity> findTop21ByStoreIdAndIdLessThanOrderByIdDesc(long storeId, long id);
+
+    Optional<OrdersEntity> findByIdAndStoreId(Long orderId, long storeId);
+
+
+//  ================================================== Customer Methods for Create order ==================================================
+
     Optional<OrdersEntity> findByStoreIdAndIdempotencyKey(Long storeId, String key);
 
     @Modifying(clearAutomatically = true)
@@ -19,14 +29,10 @@ public interface OrdersRepo extends JpaRepository<OrdersEntity, Long> {
     @Query("update OrdersEntity o set o.razorpayOrderId = :rzp where o.id = :id and o.razorpayOrderId is null")
     int setRazorpayOrderIdIfAbsent(@Param("id") Long id, @Param("rzp") String rzp);
 
-//    Optional<OrdersEntity> findByStore_IdAndUser_Id(Long orderId, Long storeId, Long userId);
-//    Optional<OrdersEntity> findByStoreId(Long storeId);
 
+//  ================================================== Customer Methods for track order ==================================================
 
-//  ================================================== Seller Methods ==================================================
+    List<OrdersEntity> findByStore_IdAndUser_IdOrderByCreatedAtDesc(Long storeId, Long userId);
+    Optional<OrdersEntity> findByIdAndStore_IdAndUser_Id(Long id, Long storeId, Long userId);
 
-    List<OrdersEntity> findTop21ByStoreIdOrderByIdDesc(long storeId);
-    List<OrdersEntity> findTop21ByStoreIdAndIdLessThanOrderByIdDesc(long storeId, long id);
-
-    Optional<OrdersEntity> findByIdAndStoreId(Long orderId, long storeId);
 }

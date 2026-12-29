@@ -8,6 +8,7 @@ import com.backend.Users.User.DTOs.RegisterDTOs.RegisterRequest;
 import com.backend.Users.User.DTOs.UserResult;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,9 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/v1/admin/auth")
 public class SellerController {
+
+    @Value("${app.cookie.secure}") private boolean secure;
+    @Value("${app.cookie.same-site}") private String sameSite;
 
     private final SellerService sellerService;
 
@@ -36,8 +40,8 @@ public class SellerController {
                         result.token()
                 )
                 .httpOnly(true)
-                .secure(false) // Its allows only share the JWT via Https, so May need false when its run local
-                .sameSite("Lax")
+                .secure(secure)
+                .sameSite(sameSite)
                 .path("/")
                 .maxAge(Duration.ofDays(30))
                 .build();
@@ -57,8 +61,8 @@ public class SellerController {
                         result.token()
                 )
                 .httpOnly(true)
-                .secure(false) // Its allows only share the JWT via Https, so May need false when its run local
-                .sameSite("Lax")
+                .secure(secure)
+                .sameSite(sameSite)
                 .path("/")
                 .maxAge(Duration.ofHours(1))   // For testing purpose its 1 hour
                 .build();
@@ -77,8 +81,8 @@ public class SellerController {
                         ""
                 )
                 .httpOnly(true)
-                .secure(false)
-                .sameSite("Lax")
+                .secure(secure)
+                .sameSite(sameSite)
                 .path("/")
                 .maxAge(0)
                 .build();

@@ -16,12 +16,12 @@ public class CorsConfig {
 
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(List.of(
-                "http://localhost:5173",
-                "https://edith-adminpanel.vercel.app",
-                "http://localhost:3000",
-                "http://192.168.68.112:3000",  // Lap IPv4
-                "https://authorization-intervals-adipex-suggesting.trycloudflare.com",  // CloudFlare
-                "https://testkadai.shop"
+                "http://localhost:5173",                // LOCAL ADMIN_PANEL LINK
+                "https://edith-adminpanel.vercel.app",  // LIVE ADMIN_PANEL LINK
+                "http://localhost:3000",                // LOCAL STORE_FRONTEND
+                "http://192.168.68.112:3000",           // LOCAL LAPTOP IPv4
+                "https://testkadai.shop",               // Sample store -1
+                "https://akshaboutique.shop"            // LiveStore - 1
         ));
         config.setAllowedMethods(List.of(
                 "GET",
