@@ -8,6 +8,8 @@ import com.backend.Store.Store.StoreEntity;
 import com.backend.Store.Store.StoreRepo;
 import com.backend.Core.TenantResolve.TenantContext;
 import com.backend.Users.OTP.OtpSender;
+import com.backend.Users.RefreshToken.DTOs.UserType;
+import com.backend.Users.RefreshToken.RefreshTokenService;
 import com.backend.Users.Role.RoleEntity;
 import com.backend.Users.Role.RoleRepo;
 import com.backend.Users.User.DTOs.*;
@@ -40,6 +42,7 @@ public class UserService {
     private final StoreRepo storeRepo;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
     private final RoleRepo roleRepo;
     private final OtpSender otpSender;
 
@@ -55,7 +58,7 @@ public class UserService {
     @Value("${app.otp.provider:log}")
     private String provider;
 
-    // ---------- STEP 1: send OTP (login or register) ----------
+//    ========================= STEP 1: send OTP (login or register) =========================
     @Transactional
     public OtpSendResponse sendOtp(RequestPhoneLogin request) {
         StoreEntity store = storeAccessService.requireActive(TenantContext.getCurrentTenantId());
@@ -86,7 +89,7 @@ public class UserService {
         return new OtpSendResponse("OTP sent", "log".equals(provider) ? otp : null);
     }
 
-    // ---------- STEP 2: verify OTP, then give the token ----------
+//    ========================= STEP 2: verify OTP, then give the token =========================
     @Transactional(noRollbackFor = InvalidOtpException.class)   // so wrong attempts are saved
     public VerifyResult verifyOtp(RequestVerifyOtp request) {
 
@@ -108,7 +111,6 @@ public class UserService {
             throw new InvalidOtpException(BAD_OTP);
         }
 
-        // correct: the OTP works only once
         user.setOtpHash(null);
         user.setOtpExpiresAt(null);
         user.setOtpAttempts(0);
@@ -116,16 +118,13 @@ public class UserService {
         repo.save(user);
 
         String token = jwtService.generateToken(user.getId(), user.getRole().getRole());
+        String refresh = refreshTokenService.create(user.getId(), UserType.CUSTOMER, store);
+
         return new VerifyResult(
                 token,
-                new LoginMeResponse(
-                        true,
-                        user.getName(),
-                        user.getPhone(),
-                        user.getEmail(),
-                        user.getVerified()
-                )
-                );
+                refresh,
+                new LoginMeResponse(true, user.getName(), user.getPhone(),
+                        user.getEmail(), user.getVerified()));
     }
 
     private UserEntity createUser(String phone, StoreEntity store) {
@@ -144,13 +143,11 @@ public class UserService {
 
 
 
-
 //    ========================= Hard User Register =========================
     public UserResult registerUser(RegisterRequest request) {
-        Long storeId = TenantContext.getCurrentTenantId();
-        StoreEntity store = storeRepo
-                .findById(storeId)
-                .orElseThrow(() -> new RuntimeException("Store not found"));
+        Long tenantId = TenantContext.getCurrentTenantId();
+        StoreEntity store = storeAccessService.requireActive(tenantId);
+
         if (repo.existsByEmailAndStore_Id(
                 request.email(),
                 store.getId())) {
@@ -176,47 +173,12 @@ public class UserService {
         newUser.setVerified(false);
         repo.save(newUser);
         String token = jwtService.generateToken(
-                newUser.getId(),
-                newUser.getRole().getRole()
-        );
-        return new UserResult(
-                token,
-                "Registerd successfull"
-        );
+                newUser.getId(), newUser.getRole().getRole());
+        String refresh = refreshTokenService.create(
+                newUser.getId(), UserType.CUSTOMER, store);
+
+        return new UserResult(token, refresh, "Registerd successfull");
     }
-
-
-//    ========================= Easy User Register =========================
-    public UserResult registerPhone(@Valid RequestPhoneRegister request) {
-        Long storeId = TenantContext.getCurrentTenantId();
-        StoreEntity store = storeRepo
-                .findById(storeId)
-                .orElseThrow(() -> new RuntimeException("Store not found"));
-        if (repo.existsByPhoneAndStore_Id(
-                request.phone(),
-                store.getId())) {
-            throw new RuntimeException(
-                    "User already has an account in this store"
-            );
-        }
-        UserEntity newUser = new UserEntity();
-        newUser.setName(request.name());
-        newUser.setPhone(request.phone());
-        newUser.setStore(store);
-        RoleEntity role = roleRepo.findById(request.role()).orElseThrow(()->new RuntimeException("Role Not found"));
-        newUser.setRole(role);
-        newUser.setVerified(false);
-        repo.save(newUser);
-        String token = jwtService.generateToken(
-                newUser.getId(),
-                newUser.getRole().getRole()
-        );
-        return new UserResult(
-                token,
-                "Registerd successfull"
-        );
-}
-
 
 //    ========================= Hard User Login =========================
     public UserResult loginUser(RequestHardLogin request) {
@@ -243,17 +205,14 @@ public class UserService {
             throw new RuntimeException("Invalid Password");
         }
         String token = jwtService.generateToken(
-                existingUser.getId(),
-                existingUser.getRole().getRole()
-        );
-        return new UserResult(
-                token,
-                "Login successfull"
-        );
+                existingUser.getId(), existingUser.getRole().getRole());
+        String refresh = refreshTokenService.create(
+                existingUser.getId(), UserType.CUSTOMER, store);
+
+        return new UserResult(token, refresh, "Login successfull");
     }
 
-
-
+//    ========================= Login-me =========================
     @Transactional(readOnly = true)
     public LoginMeResponse currentUser(String token) {
 
@@ -265,9 +224,9 @@ public class UserService {
         Long userId;
         String role;
         try {
-            userId = jwtService.extractUserId(token);   // use your real JwtService method names.
-            role = jwtService.extractRole(token);       // they must verify signature and expiry,
-        } catch (JwtException | IllegalArgumentException e) {   // and throw when the token is bad or expired
+            userId = jwtService.extractUserId(token);
+            role = jwtService.extractRole(token);
+        } catch (JwtException | IllegalArgumentException e) {
             throw new SessionExpiredException();
         }
 

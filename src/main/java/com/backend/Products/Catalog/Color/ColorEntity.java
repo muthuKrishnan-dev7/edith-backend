@@ -9,10 +9,7 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-@Table(name = "color",
-        uniqueConstraints = @UniqueConstraint(
-                name = "uk_color_store_name",
-                columnNames = {"store_id", "name"}))
+@Table(name = "color")
 public class ColorEntity {
 
     @Id

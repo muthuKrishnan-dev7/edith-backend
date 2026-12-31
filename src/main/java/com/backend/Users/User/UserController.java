@@ -4,6 +4,8 @@ import com.backend.Common.DTOs.ApiResponseMsg;
 import com.backend.Common.DTOs.OtpResponse;
 import com.backend.Core.Security.JwtService;
 import com.backend.Store.Store.StoreRepo;
+import com.backend.Users.RefreshToken.AuthCookies;
+import com.backend.Users.RefreshToken.DTOs.UserType;
 import com.backend.Users.User.DTOs.*;
 import com.backend.Users.User.DTOs.LoginDTOs.RequestHardLogin;
 import com.backend.Users.User.DTOs.LoginDTOs.RequestPhoneLogin;
@@ -22,18 +24,15 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/public/auth")
+@RequiredArgsConstructor
 public class UserController {
 
     @Value("${app.cookie.secure}") private boolean secure;
     @Value("${app.cookie.same-site}") private String sameSite;
 
     private final UserService serv;
-    private final JwtService jwtService;
+    private final AuthCookies authCookies;
 
-    public UserController(UserService serv, JwtService jwtService, StoreRepo storeRepo) {
-        this.serv = serv;
-        this.jwtService = jwtService;
-    }
 
 //  ======================= LOGIN / REGISTER WITH PHONE & OTP =======================
     @PostMapping("/send-otp")
@@ -44,83 +43,28 @@ public class UserController {
     @PostMapping("/verify-otp")
     public ResponseEntity<LoginMeResponse> verifyOtp(
             @Valid @RequestBody RequestVerifyOtp request, HttpServletResponse response) {
-
         VerifyResult result = serv.verifyOtp(request);
-
-        ResponseCookie cookie = ResponseCookie.from("store_access_token", result.token())
-                .httpOnly(true)
-                .secure(secure)
-                .sameSite(sameSite)
-                .path("/")
-                .maxAge(Duration.ofDays(30))
-                .build();
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-
+        authCookies.set(response, UserType.CUSTOMER, result.token(), result.refreshToken());
         return ResponseEntity.ok(result.response());
     }
 
+
 //    ======================= Hard Register User =======================
-    @PostMapping("/register")
-    public ResponseEntity<ApiResponseMsg> registerUser(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
-        UserResult result = serv.registerUser(request);
-        ResponseCookie cookie = ResponseCookie.from(
-                        "store_access_token",
-                        result.token()
-                )
-                .httpOnly(true)
-                .secure(false) // Its allows only share the JWT via Https, so May need false when its run local
-                .sameSite("Lax")
-                .path("/")
-                .maxAge(Duration.ofDays(30))
-                .build();
-        response.addHeader(
-                HttpHeaders.SET_COOKIE,
-                cookie.toString()
-        );
-        return ResponseEntity.ok(new ApiResponseMsg(result.message()));
-    }
+     @PostMapping("/register")
+     public ResponseEntity<ApiResponseMsg> registerUser(
+             @Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
+         UserResult result = serv.registerUser(request);
+         authCookies.set(response, UserType.CUSTOMER, result.token(), result.refreshToken());
+         return ResponseEntity.ok(new ApiResponseMsg(result.message()));
+     }
 
-//    ======================= Hard Login User =======================
+//    ======================= Hard Login User ======================
     @PostMapping("/login")
-    public ResponseEntity<ApiResponseMsg> loginUser(@Valid @RequestBody RequestHardLogin request, HttpServletResponse response) {
+    public ResponseEntity<ApiResponseMsg> loginUser(
+            @Valid @RequestBody RequestHardLogin request, HttpServletResponse response) {
         UserResult result = serv.loginUser(request);
-        ResponseCookie cookie = ResponseCookie.from(
-                        "store_access_token",
-                        result.token()
-                )
-                .httpOnly(true)
-                .secure(false) // Its allows only share the JWT via Https, so May need false when its run local
-                .sameSite("Lax")
-                .path("/")
-                .maxAge(Duration.ofDays(30))
-                .build();
-        response.addHeader(
-                HttpHeaders.SET_COOKIE,
-                cookie.toString()
-        );
+        authCookies.set(response, UserType.CUSTOMER, result.token(), result.refreshToken());
         return ResponseEntity.ok(new ApiResponseMsg(result.message()));
-    }
-
-//    ======================= Logout User =======================
-    @PostMapping("/logout")
-    public ResponseEntity<ApiResponseMsg> logoutUser(HttpServletResponse response) {
-        ResponseCookie cookie = ResponseCookie.from(
-                        "store_access_token",
-                        ""
-                )
-                .httpOnly(true)
-                .secure(secure)
-                .sameSite(sameSite)
-                .path("/")
-                .maxAge(0)
-                .build();
-        response.addHeader(
-                HttpHeaders.SET_COOKIE,
-                cookie.toString()
-        );
-        return ResponseEntity.ok(
-                new ApiResponseMsg("Logged out successfully")
-        );
     }
 
 //    ======================= LOGIN-ME =======================

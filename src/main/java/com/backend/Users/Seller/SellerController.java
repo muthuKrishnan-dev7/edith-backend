@@ -1,6 +1,9 @@
 package com.backend.Users.Seller;
 
 import com.backend.Common.DTOs.ApiResponseMsg;
+import com.backend.Users.RefreshToken.AuthCookies;
+import com.backend.Users.RefreshToken.DTOs.UserType;
+import com.backend.Users.RefreshToken.RefreshTokenService;
 import com.backend.Users.Seller.DTOs.EditProfile;
 import com.backend.Users.Seller.DTOs.GetProfile;
 import com.backend.Users.User.DTOs.LoginDTOs.RequestHardLogin;
@@ -8,6 +11,7 @@ import com.backend.Users.User.DTOs.RegisterDTOs.RegisterRequest;
 import com.backend.Users.User.DTOs.UserResult;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -20,82 +24,32 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/admin/auth")
+@RequiredArgsConstructor
 public class SellerController {
 
-    @Value("${app.cookie.secure}") private boolean secure;
-    @Value("${app.cookie.same-site}") private String sameSite;
-
     private final SellerService sellerService;
+    private final RefreshTokenService refreshTokenService;
+    private final AuthCookies authCookies;
 
-    public SellerController(SellerService sellerService) {
-        this.sellerService = sellerService;
-    }
-
-    //    ==================== StoreOwner register ✅ ====================
+//    ================================ StoreOwner Register ✅ ================================
     @PostMapping("/register")
-    public ResponseEntity<ApiResponseMsg> registerStoreOwner(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
+    public ResponseEntity<ApiResponseMsg> registerStoreOwner(
+            @Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
         UserResult result = sellerService.registerStoreOwner(request);
-        ResponseCookie cookie = ResponseCookie.from(
-                        "admin_access_token",
-                        result.token()
-                )
-                .httpOnly(true)
-                .secure(secure)
-                .sameSite(sameSite)
-                .path("/")
-                .maxAge(Duration.ofDays(30))
-                .build();
-        response.addHeader(
-                HttpHeaders.SET_COOKIE,
-                cookie.toString()
-        );
+        authCookies.set(response, UserType.SELLER, result.token(), result.refreshToken());
         return ResponseEntity.ok(new ApiResponseMsg(result.message()));
     }
 
-    //    ==================== StoreOwner login ✅ ====================
+//    ================================ StoreOwner Login ✅ ================================
     @PostMapping("/login")
-    public ResponseEntity<ApiResponseMsg> loginStoreOwner(@Valid @RequestBody RequestHardLogin request, HttpServletResponse response) {
+    public ResponseEntity<ApiResponseMsg> loginStoreOwner(
+            @Valid @RequestBody RequestHardLogin request, HttpServletResponse response) {
         UserResult result = sellerService.loginStoreOwner(request);
-        ResponseCookie cookie = ResponseCookie.from(
-                        "admin_access_token",
-                        result.token()
-                )
-                .httpOnly(true)
-                .secure(secure)
-                .sameSite(sameSite)
-                .path("/")
-                .maxAge(Duration.ofHours(1))   // For testing purpose its 1 hour
-                .build();
-        response.addHeader(
-                HttpHeaders.SET_COOKIE,
-                cookie.toString()
-        );
+        authCookies.set(response, UserType.SELLER, result.token(), result.refreshToken());
         return ResponseEntity.ok(new ApiResponseMsg(result.message()));
     }
 
-    //    ==================== StoreOwner Logout ✅ ====================
-    @PostMapping("/logout")
-    public ResponseEntity<ApiResponseMsg> logoutStoreOwner(HttpServletResponse response) {
-        ResponseCookie cookie = ResponseCookie.from(
-                        "admin_access_token",
-                        ""
-                )
-                .httpOnly(true)
-                .secure(secure)
-                .sameSite(sameSite)
-                .path("/")
-                .maxAge(0)
-                .build();
-        response.addHeader(
-                HttpHeaders.SET_COOKIE,
-                cookie.toString()
-        );
-        return ResponseEntity.ok(
-                new ApiResponseMsg("Logged out successfully")
-        );
-    }
-
-    //    ==================== StoreOwner Login Check ✅ ====================
+//    ================================ StoreOwner Login Check ✅ ================================
     @GetMapping("/login-me")
     public ResponseEntity<?> me(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -104,7 +58,7 @@ public class SellerController {
         return ResponseEntity.ok(Map.of("loggedIn", true, "name", authentication.getName()));
     }
 
-    //    ==================== GetSeller Details ✅ ====================
+//    ================================ GetSeller Details ✅ ================================
     @GetMapping("/getProfile")
     public ResponseEntity<GetProfile> getProfile(){
         GetProfile profile = sellerService.getProfile();
@@ -112,7 +66,7 @@ public class SellerController {
 
     }
 
-    //    ==================== GetSeller Details ✅ ====================
+//    ================================ GetSeller Details ✅ ================================
     @PatchMapping("/editProfile")
     public ResponseEntity<ApiResponseMsg> editProfile(@Valid EditProfile request){
         ApiResponseMsg responseMsg = sellerService.editProfile(request);

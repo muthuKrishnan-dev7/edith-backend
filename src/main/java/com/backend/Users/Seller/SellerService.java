@@ -9,6 +9,8 @@ import com.backend.Exception.Custom.Seller.PhoneAlreadyExistsException;
 import com.backend.Exception.Custom.Store.StoreNotFoundException;
 import com.backend.Store.Store.StoreEntity;
 import com.backend.Store.Store.StoreRepo;
+import com.backend.Users.RefreshToken.DTOs.UserType;
+import com.backend.Users.RefreshToken.RefreshTokenService;
 import com.backend.Users.Role.RoleEntity;
 import com.backend.Users.Role.RoleRepo;
 import com.backend.Users.Seller.DTOs.EditProfile;
@@ -17,12 +19,14 @@ import com.backend.Users.User.DTOs.LoginDTOs.RequestHardLogin;
 import com.backend.Users.User.DTOs.RegisterDTOs.RegisterRequest;
 import com.backend.Users.User.DTOs.UserResult;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class SellerService {
 
     private static final String DEFAULT_ROLE = "STORE_OWNER";
@@ -32,16 +36,10 @@ public class SellerService {
     private final StoreRepo storeRepo;
     private final RoleRepo roleRepo;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
-    public SellerService(SellerRepo sellerRepo, PasswordEncoder passwordEncoder, StoreRepo storeRepo, RoleRepo roleRepo, JwtService jwtService) {
-        this.sellerRepo = sellerRepo;
-        this.passwordEncoder = passwordEncoder;
-        this.storeRepo = storeRepo;
-        this.roleRepo = roleRepo;
-        this.jwtService = jwtService;
-    }
 
-    //    ==================== StoreOwner Register ✅ ====================
+//    ============================== StoreOwner Register ✅ ==============================
     @Transactional
     public UserResult registerStoreOwner(RegisterRequest request) {
 
@@ -74,22 +72,22 @@ public class SellerService {
         store.setStoreCode(generateStoreCode(newSeller.getId(), store.getId()));
 
         String token = jwtService.generateToken(newSeller.getId(), role.getRole());
+        String refresh = refreshTokenService.create(newSeller.getId(), UserType.SELLER, store);
 
-        return new UserResult(token, "StoreOwner registered successfully");
+        return new UserResult(token, refresh, "StoreOwner registered successfully");
     }
 
     public static String generateStoreCode(Long sellerId, Long storeId) {
         return String.format("STORE-%d-%d", sellerId, storeId);
     }
 
-    //    ==================== StoreOwner Login ✅ ====================
+//    ============================== StoreOwner Login ✅ ==============================
     public UserResult loginStoreOwner(RequestHardLogin request) {
 
         String username = request.username().trim();
         if (username.contains("@")) {
             username = username.toLowerCase();
         }
-
         Optional<SellerEntity> user = username.contains("@")
                 ? sellerRepo.findByEmail(username)
                 : sellerRepo.findByPhone(username);
@@ -99,24 +97,26 @@ public class SellerService {
                 .orElseThrow(InvalidCredentialsException::new);
 
         String token = jwtService.generateToken(seller.getId(), seller.getRole().getRole());
+        String refresh = refreshTokenService.create(
+                seller.getId(), UserType.SELLER, seller.getStore());
 
-        return new UserResult(token, "Login successful by storeOwner.");
+        return new UserResult(token, refresh, "Login successful by storeOwner.");
     }
 
-    //    ==================== GetSeller Profile ✅ ====================
+//    ============================== GetSeller Profile ✅ ==============================
     public GetProfile getProfile() {
         Long tenantId = TenantContext.requireTenantId();
 
         StoreEntity store = storeRepo.findById(tenantId)
                 .orElseThrow(StoreNotFoundException::new);
 
-        SellerEntity seller = store.getSeller();   // field name unga entity-la enna nu paarunga
+        SellerEntity seller = store.getSeller();
 
         return new GetProfile(
                 seller.getName(),
                 seller.getEmail(),
                 seller.getPhone(),
-                seller.getRole().getRole(),        // role entity-la string field
+                seller.getRole().getRole(),
                 seller.getVerified(),
                 seller.getCreatedAt(),
                 seller.getUpdatedAt()
@@ -124,7 +124,7 @@ public class SellerService {
     }
 
 
-    //    ==================== EditSeller Profile ✅ ====================
+//    ============================== EditSeller Profile ✅ ==============================
     @Transactional
     public ApiResponseMsg editProfile(@Valid EditProfile request) {
 
