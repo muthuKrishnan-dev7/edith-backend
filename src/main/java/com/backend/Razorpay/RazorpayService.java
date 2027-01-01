@@ -41,7 +41,7 @@ public class RazorpayService {
             Order o = clientFor(creds).orders.create(req);
             return o.get("id").toString();
         } catch (RazorpayException e) {
-            throw new IllegalStateException("Razorpay order creation failed");
+            throw new IllegalStateException("Razorpay order creation failed: " + e.getMessage(), e);
         }
     }
 
