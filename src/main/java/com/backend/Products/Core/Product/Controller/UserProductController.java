@@ -32,10 +32,9 @@ public class UserProductController {
     public ResponseEntity<PageResponse<ProductResponse>> fetchProducts(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @RequestParam(defaultValue = "new") String sort,
             @RequestParam(defaultValue = "all") String type
     ) {
-        return ResponseEntity.ok(userProductService.fetchProducts(page, size, sort));
+        return ResponseEntity.ok(userProductService.fetchProducts(page, size, type));
     }
 
     // ====================== Get Product By id -✅ ======================
