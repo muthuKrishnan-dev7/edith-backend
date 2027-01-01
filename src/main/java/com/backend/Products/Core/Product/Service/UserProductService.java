@@ -33,6 +33,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,24 +63,22 @@ public class UserProductService {
     //  ============================== GetAll Product Method - ✅ ==============================
 
     @Transactional(readOnly = true)
-    public PageResponse<ProductResponse> fetchProducts(int page, int size, String sort) {
+    public PageResponse<ProductResponse> fetchProducts(int page, int size, String type) {
 
-        Long tenantId = TenantContext.requireTenantId();   // from token, not from the request
-        StoreEntity store = storeAccessService.requireActive(tenantId) ;
+        Long tenantId = TenantContext.requireTenantId();
+        StoreEntity store = storeAccessService.requireActive(tenantId);
 
-        // ---- safe values ----
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), 50);
-        Sort.Direction direction = "old".equalsIgnoreCase(sort)
-                ? Sort.Direction.ASC     // old first
-                : Sort.Direction.DESC;   // new first (default)
+        Sort.Direction direction = "all".equals(type)
+                ? Sort.Direction.ASC : Sort.Direction.DESC;
 
-        // id is the second sort key, so products created at the same moment never repeat in pages
         Pageable pageable = PageRequest.of(safePage, safeSize,
                 Sort.by(direction, "createdAt", "id"));
 
         // ---- Step 1: one page of products ----
-        Page<ProductEntity> productPage = productRepo.fetchCustomerAllProducts(store.getId(), pageable);
+        Page<ProductEntity> productPage = productRepo.findByType(
+                store.getId(), type, LocalDateTime.now().minusDays(30), pageable);
 
         if (productPage.isEmpty()) {
             return PageResponse.from(productPage.map(p -> (ProductResponse) null));
@@ -90,7 +89,7 @@ public class UserProductService {
                 .toList();
 
         // ---- Step 2 and 3: variants and images of these products ----
-        List<ProductVariantEntity> variants = variantRepo.fetchVariantsByProductIds(productIds);
+        List<ProductVariantEntity> variants = variantRepo.fetchActiveVariantsByProductIds(productIds);
         List<ProductImageEntity> images = imageRepo.fetchImagesByProductIds(productIds);
 
         // group them: productId -> variants, variantId -> images

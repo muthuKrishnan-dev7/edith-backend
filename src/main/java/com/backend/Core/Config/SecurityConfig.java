@@ -64,6 +64,8 @@ public class SecurityConfig {
                                 "/error").permitAll()
 
                         .requestMatchers(
+//                              ========== RAZORPAY CREDENTIALS API PATHS ==========
+                                "/api/v1/seller/payment-credentials/add/edit",
 //                              ========== PRODUCT API PATHS ==========
                                 "/api/v1/admin/product/**",
 //                              ========== ATTRIBUTES API PATHS ==========

@@ -14,10 +14,22 @@ import java.util.Optional;
 @Repository
 public interface ProductVariantRepo extends JpaRepository<ProductVariantEntity, Long> {
 
-//    ==================== For UserPurpose methods ====================
+//    ======================================== FOR USER PURPOSE METHODS ========================================
 
     @EntityGraph(attributePaths = {"product", "attributeValue", "color"})
     List<ProductVariantEntity> findByProductIdIn(List<Long> productIds);
+
+    @Query("""
+    select v from ProductVariantEntity v
+    join fetch v.attributeValue
+    join fetch v.color
+    where v.product.id in :productIds
+      and v.deletedAt is null and v.active = true
+    order by v.id asc
+    """)
+    List<ProductVariantEntity> fetchActiveVariantsByProductIds(
+            @Param("productIds") List<Long> productIds);
+
 
     @Query("""
         select v from ProductVariantEntity v
@@ -49,10 +61,7 @@ public interface ProductVariantRepo extends JpaRepository<ProductVariantEntity, 
 
 
 
-//    ==================== For User Order purpose methods ====================
-
-
-//    ==================== For SellerPurpose methods ====================
+//    ======================================== FOR SELLER PURPOSE METHODS ========================================
 
     @Query("""
         select v from ProductVariantEntity v
@@ -64,9 +73,6 @@ public interface ProductVariantRepo extends JpaRepository<ProductVariantEntity, 
         """)
     List<ProductVariantEntity> fetchVariantsByProductIds(
             @Param("productIds") List<Long> productIds);
-
-
-
 
 
     List<ProductVariantEntity> findByProduct_Id(Long productId);
