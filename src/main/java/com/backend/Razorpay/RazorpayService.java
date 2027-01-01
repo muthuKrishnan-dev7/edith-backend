@@ -54,7 +54,7 @@ public class RazorpayService {
             a.put("razorpay_signature", signature);
             return Utils.verifyPaymentSignature(a, creds.keySecret());
         } catch (RazorpayException e) {
-            return false;
+            throw new IllegalStateException("Razorpay order creation failed: " + e.getMessage(), e);
         }
     }
 

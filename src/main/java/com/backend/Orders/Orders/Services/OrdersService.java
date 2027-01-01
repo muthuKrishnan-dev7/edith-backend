@@ -106,6 +106,7 @@ public class OrdersService {
                         order.getCurrency(),
                         order.getOrderNumber());
             } catch (Exception e) {
+                log.error("Razorpay failed, order={}", order.getOrderNumber(), e);   // 👈 ADD
                 // order PENDING la irukkum, same key la retry panna inga thirumba varum
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                         "Payment gateway unavailable. Please try again.");
