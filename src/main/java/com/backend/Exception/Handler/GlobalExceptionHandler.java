@@ -9,6 +9,7 @@ import com.backend.Exception.Custom.Seller.PhoneAlreadyExistsException;
 import com.backend.Exception.Custom.Store.*;
 import com.backend.Exception.Custom.User.InvalidOtpException;
 import com.backend.Exception.Custom.User.SessionExpiredException;
+import com.backend.Exception.Custom.User.UserAlreadyExistsException;
 import com.backend.Exception.Custom.User.UserNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -100,6 +101,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> sessionExpired(SessionExpiredException e) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("code", "SESSION_EXPIRED", "message", e.getMessage()));
+    }
+
+    @ExceptionHandler(UserAlreadyExistsException.class)
+    public ResponseEntity<Map<String, String>> handleExists(UserAlreadyExistsException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("message", ex.getMessage()));
     }
 
 }

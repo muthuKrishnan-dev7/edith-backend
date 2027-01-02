@@ -4,6 +4,7 @@ import com.backend.Common.Services.StoreAccessService;
 import com.backend.Core.Security.JwtService;
 import com.backend.Exception.Custom.User.InvalidOtpException;
 import com.backend.Exception.Custom.User.SessionExpiredException;
+import com.backend.Exception.Custom.User.UserAlreadyExistsException;
 import com.backend.Store.Store.StoreEntity;
 import com.backend.Store.Store.StoreRepo;
 import com.backend.Core.TenantResolve.TenantContext;
@@ -144,41 +145,42 @@ public class UserService {
 
 
 //    ========================= Hard User Register =========================
+
+    @Transactional
     public UserResult registerUser(RegisterRequest request) {
-        Long tenantId = TenantContext.getCurrentTenantId();
+        Long tenantId = TenantContext.requireTenantId();
         StoreEntity store = storeAccessService.requireActive(tenantId);
 
-        if (repo.existsByEmailAndStore_Id(
-                request.email(),
-                store.getId())) {
-            throw new RuntimeException(
-                    "User already has an account in this store"
-            );
+        String email = request.email() == null || request.email().isBlank()
+                ? null : request.email().trim();
+
+        // email irundha mattum check
+        if (email != null && repo.existsByEmailAndStore_Id(email, store.getId())) {
+            throw new UserAlreadyExistsException("Email already registered");
         }
-        if (repo.existsByPhoneAndStore_Id(
-                request.phone(),
-                store.getId())) {
-            throw new RuntimeException(
-                    "User already has an account in this store"
-            );
+        if (repo.existsByPhoneAndStore_Id(request.phone(), store.getId())) {
+            throw new UserAlreadyExistsException("Phone already registered");
         }
+
+        RoleEntity role = roleRepo.findByRole(DEFAULT_ROLE)
+                .orElseThrow(() -> new IllegalStateException("Role not found"));
+
         UserEntity newUser = new UserEntity();
-        newUser.setName(request.name());
-        newUser.setEmail(request.email());
+        newUser.setName(request.name().trim());
+        newUser.setEmail(email);
         newUser.setPhone(request.phone());
         newUser.setPassword(passwordEncoder.encode(request.password()));
         newUser.setStore(store);
-        RoleEntity role = roleRepo.findByRole(DEFAULT_ROLE).orElseThrow(()->new RuntimeException("Role Not found"));
         newUser.setRole(role);
         newUser.setVerified(false);
         repo.save(newUser);
-        String token = jwtService.generateToken(
-                newUser.getId(), newUser.getRole().getRole());
-        String refresh = refreshTokenService.create(
-                newUser.getId(), UserType.CUSTOMER, store);
 
-        return new UserResult(token, refresh, "Registerd successfull");
+        String token = jwtService.generateToken(newUser.getId(), role.getRole());
+        String refresh = refreshTokenService.create(newUser.getId(), UserType.CUSTOMER, store);
+
+        return new UserResult(token, refresh, "Registered successfully");
     }
+
 
 //    ========================= Hard User Login =========================
     public UserResult loginUser(RequestHardLogin request) {
