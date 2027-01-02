@@ -37,48 +37,55 @@ public class SecurityConfig {
 
                 // ---------- Not logged in / dead token -> 401 ----------
                 .exceptionHandling(e -> e
-                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
-                )
+                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 
                 // ---------- Filters (order mukkiyam) ----------
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(new TenantResolverFilter(storeRepo), JwtAuthenticationFilter.class)
 
-                // ---------- Route rules ----------
+                // ---------- Route rules (mela irukkura rule dhaan first) ----------
                 .authorizeHttpRequests(auth -> auth
-                        // /me login venum (permitAll ku MUNNADI irukkanum)
-                        .requestMatchers("/api/auth/me").authenticated()
 
+                        // ========== LOGIN VENUM (permitAll ku MUNNADI) ==========
                         .requestMatchers(
-//                               ========== SELLER AUTH API PATHS ==========
+                                "/api/auth/me",
+                                "/api/v1/public/auth/login-me"
+                        ).authenticated()
+
+                        // ========== PUBLIC (login vendaam) ==========
+                        .requestMatchers(
+                                // Seller auth
                                 "/api/v1/admin/auth/**",
-//                              ========== USER AUTH API PATHS ==========
+                                // User auth
                                 "/api/v1/public/auth/**",
-//                               ========== STORE CONFIG API ==========
+                                // Refresh token & logout
+                                "/api/v1/token/public/**",
+                                // Store config
                                 "/api/store/storeConfig",
-//                               ========== PRODUCT API PATHS ==========
-                                "/api/v1/public/product/**",  // new type
-//                               ========== TERMS & CONTACT & ABOUT API PATHS ==========
+                                // Products
+                                "/api/v1/public/product/**",
+                                // Terms, contact & about
                                 "/api/v1/public/storeprofile/getContact&About",
                                 "/api/v1/public/storepolicy/getPolicies",
-                                "/error").permitAll()
+                                "/error"
+                        ).permitAll()
 
+                        // ========== OWNER MATTUM (Razorpay credentials) ==========
+                        .requestMatchers("/api/v1/seller/payment-credentials/**")
+                        .hasRole("STORE_OWNER")
+
+                        // ========== OWNER + STAFF ==========
                         .requestMatchers(
-//                              ========== RAZORPAY CREDENTIALS API PATHS ==========
-                                "/api/v1/seller/payment-credentials/add/edit",
-//                              ========== PRODUCT API PATHS ==========
-                                "/api/v1/admin/product/**",
-//                              ========== ATTRIBUTES API PATHS ==========
-                                "/api/v1/admin/color/**",
-                                "/api/v1/admin/material/**",
-                                "/api/v1/admin/subcategory/**",
+                                // Product, attributes, orders ellam
+                                "/api/v1/admin/**",
+                                "/api/v1/seller/**",
+                                // Category
                                 "/api/category/getcategory",
-                                "/api/category/getcategory&subcategory",
-//                              ========== ADMIN ORDER API PATHS ==========
-                               "/api/v1/admin/order/**"
-                               )
-                        .hasAnyRole("STORE_OWNER", "STORE_STAFF")
-                                .anyRequest().authenticated()
+                                "/api/category/getcategory&subcategory"
+                        ).hasAnyRole("STORE_OWNER", "STORE_STAFF")
+
+                        // ========== MEEDHI ELLAM LOGIN VENUM ==========
+                        .anyRequest().authenticated()
                 );
 
         return http.build();
